@@ -1,0 +1,62 @@
+/* Mustafa Collection — Black & Gold luxury theme.
+   Near-black velvet ground, warm gold accents, ivory type, smoked-glass panels. */
+:root{color-scheme:dark;
+--bg:#0b0a09;--bg2:#12100e;--surface:#171310;--field:#1d1814;
+--card:rgba(255,255,255,.035);--card2:rgba(255,255,255,.065);
+--ink:#f6efe4;--muted:#b4a692;--faint:#7d7264;
+--gold:#d4af5f;--gold2:#e8c97f;--goldg:linear-gradient(135deg,#f6dc96 0%,#d4af5f 45%,#a97c2f 100%);
+--line:rgba(212,175,95,.16);--edge:rgba(212,175,95,.24);
+--shadow:0 18px 50px rgba(0,0,0,.45);
+--wa:#22a447;--wa2:#14893a;--ok:#5fd896;--okbg:rgba(95,216,150,.12);--bad:#ff8f86;--badbg:rgba(255,143,134,.12);--warn:#f3c96b;--warnbg:rgba(243,201,107,.12);
+--r:20px}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:80px;background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.6 Jost,Arial,sans-serif;overflow-x:clip;min-height:100vh;
+background:radial-gradient(55% 35% at 85% 0%,rgba(212,175,95,.10),transparent 70%),radial-gradient(45% 30% at 0% 45%,rgba(212,175,95,.06),transparent 70%),var(--bg)}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;font-weight:600;line-height:1.08;text-wrap:balance;margin:0;color:var(--ink)}
+.gt{background:var(--goldg);-webkit-background-clip:text;background-clip:text;color:transparent}
+a{color:inherit}
+img{display:block;max-width:100%}
+::selection{background:rgba(212,175,95,.35)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(4vw,16px)}
+.glass{background:var(--card);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--edge);box-shadow:var(--shadow)}
+.brand{font:500 15px Marcellus,Georgia,serif;letter-spacing:.24em;text-transform:uppercase;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:10px;white-space:nowrap}
+.brand i{font-style:normal;color:var(--gold)}
+.lotus{color:var(--gold);flex:none}
+.orn{display:flex;align-items:center;gap:12px;color:var(--gold)}
+.orn::before,.orn::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border-radius:999px;font:600 15px Jost,Arial,sans-serif;text-decoration:none;border:1px solid var(--edge);background:var(--card2);color:var(--ink);cursor:pointer;transition:transform .15s,box-shadow .15s,background .15s}
+.btn:hover{transform:translateY(-1px);border-color:var(--gold)}
+.btn.ink,.btn.gold{background:var(--goldg);border-color:#e9cd8a;color:#1a1208;box-shadow:0 8px 24px rgba(212,175,95,.22)}
+.btn.ink:hover,.btn.gold:hover{box-shadow:0 12px 30px rgba(212,175,95,.32)}
+.btn.wa{background:linear-gradient(180deg,#2fbf57,var(--wa2));border-color:#36c75f;color:#fff;box-shadow:0 8px 22px rgba(20,137,58,.3)}
+.btn.danger{color:var(--bad);border-color:rgba(255,143,134,.35)}
+.btn.small{min-height:38px;padding:0 14px;font-size:14px}
+.btn:disabled{opacity:.55;cursor:wait;transform:none}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+input,select,textarea{font:16px Jost,Arial,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:14px;padding:11px 14px;width:100%}
+select option{background:var(--surface);color:var(--ink)}
+input::placeholder,textarea::placeholder{color:var(--faint)}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+textarea{min-height:90px;resize:vertical}
+label.f{display:grid;gap:6px;font-weight:600;font-size:14px}
+.demo{background:#2a2110;color:#f3d891;font-size:14px;text-align:center;padding:8px 16px;border-bottom:1px solid var(--edge)}
+.top{position:sticky;top:0;z-index:20;background:rgba(11,10,9,.78);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:16px;min-height:66px;flex-wrap:wrap;padding-block:8px}
+.nav{display:flex;gap:4px 22px;margin-left:auto;flex-wrap:wrap;font-size:15px;font-weight:500}
+.nav a{text-decoration:none;padding:6px 0;color:var(--muted)}.nav a:hover{color:var(--gold2)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;background:#1f1a15;color:var(--ink);border:1px solid var(--edge);padding:12px 18px;border-radius:14px;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:calc(100vw - 32px)}
+.toast.bad{border-color:var(--bad);color:var(--bad)}
+dialog{border:1px solid var(--edge);border-radius:24px;padding:0;max-width:min(780px,calc(100vw - 24px));width:100%;color:var(--ink);background:rgba(20,17,14,.96);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 30px 90px rgba(0,0,0,.6)}
+dialog::backdrop{background:rgba(0,0,0,.65);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.chip{display:inline-flex;align-items:center;min-height:42px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);font:500 15px Jost,Arial,sans-serif;cursor:pointer;white-space:nowrap;color:var(--muted)}
+.chip:hover{color:var(--ink);border-color:var(--edge)}
+.chip[aria-pressed=true]{background:var(--goldg);border-color:#e9cd8a;color:#1a1208}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:4px 11px;border-radius:999px;letter-spacing:.02em}
+.badge.sold{background:rgba(0,0,0,.72);color:#f6efe4;border:1px solid rgba(255,255,255,.15)}
+.badge.feat{background:var(--goldg);color:#1a1208}
+.badge.new{background:#f6efe4;color:#1a1208}
+.ph{display:grid;place-items:center;background:linear-gradient(160deg,#211b15,#120f0c);color:var(--gold);font:14px Jost,Arial,sans-serif}
+.x{position:absolute;z-index:3;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:1px solid var(--edge);background:rgba(11,10,9,.8);font-size:22px;cursor:pointer;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

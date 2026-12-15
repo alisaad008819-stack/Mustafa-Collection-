@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Dashboard · Mustafa Collection</title>
+<meta name="claude:search" content="Owner dashboard for the Mustafa Collection jewellery shop, black and gold. The owner signs in, manages orders through New, Confirmed, Dispatched and Delivered, verifies Easypaisa payment screenshots, messages customers on WhatsApp, and adds jewellery with up to four photos, sale prices and stock counts. Black and gold smoked-glass admin panel, like a simple Shopify admin.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Marcellus&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+<style>
+.login{min-height:calc(100vh - 64px);display:grid;place-items:center;padding:24px 16px}
+.card{border-radius:28px;padding:30px;width:100%;max-width:410px;display:grid;gap:16px}
+.card h1{font-size:30px;text-align:center}
+.err{color:var(--bad);font-size:14px;margin:0;min-height:1em}
+main{padding:22px 0 70px}
+.tabs{display:flex;gap:6px;padding:5px;border-radius:999px;width:max-content;max-width:100%;overflow-x:auto;margin-bottom:20px}
+.tabs button{border:0;background:none;font:600 15px Jost,Arial,sans-serif;color:var(--muted);min-height:42px;padding:0 20px;border-radius:999px;cursor:pointer;white-space:nowrap;display:inline-flex;gap:8px;align-items:center}
+.tabs button[aria-selected=true]{background:var(--goldg);color:#1a1208}
+.tabs .n{background:#c2213f;color:#fff;border-radius:999px;font-size:12px;min-width:20px;height:20px;line-height:20px;padding:0 6px}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.head h1{font-size:clamp(28px,3.6vw,38px)}
+.head p{margin:2px 0 0;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{border-radius:20px;padding:14px 18px}
+.stat b{display:block;font:600 30px "Playfair Display",Georgia,serif;color:var(--ink);line-height:1.2;overflow-wrap:anywhere}
+.stat span{font-size:14px;color:var(--muted)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;align-items:center}
+.tools input{max-width:320px;flex:1 1 200px;border-radius:999px}.tools select{max-width:230px;flex:0 1 210px;border-radius:999px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin-bottom:6px}
+.chips .chip{flex:none}
+.chip .c{opacity:.65;margin-left:6px}
+.list{display:grid;gap:12px}
+.empty{text-align:center;padding:44px 16px;border-radius:22px;color:var(--muted)}
+.empty h3{font-size:24px;margin-bottom:6px}
+/* orders */
+.ord{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:12px;align-items:center;border-radius:20px;padding:14px 18px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%;transition:transform .15s,box-shadow .15s}
+.ord:hover{transform:translateY(-2px);border-color:var(--gold)}
+.ord .no{font-weight:600;font-size:16px}.ord .sub{font-size:14px;color:var(--muted)}
+.ord .amt{font-weight:600;text-align:right;white-space:nowrap}
+.ord .pills{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-top:4px}
+@media(max-width:640px){.ord{grid-template-columns:minmax(0,1fr) auto}.ord .mid{grid-column:1/-1;order:3}}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.s-new{background:rgba(194,33,63,.18);color:#ff8fa3}.s-confirmed{background:var(--warnbg);color:var(--warn)}.s-dispatched{background:rgba(110,160,255,.14);color:#9cc0ff}.s-delivered{background:var(--okbg);color:var(--ok)}.s-cancelled{background:rgba(255,255,255,.08);color:var(--faint)}
+.p-pending{background:var(--warnbg);color:var(--warn)}.p-verified{background:var(--okbg);color:var(--ok)}.p-rejected{background:var(--badbg);color:var(--bad)}.p-cod{background:var(--card);color:var(--muted);border:1px solid var(--line)}
+.od{padding:24px;display:grid;gap:16px}
+.od h2{font-size:28px}
+.steps{display:flex;gap:6px;flex-wrap:wrap}
+.steps button{flex:1 1 110px;min-height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);font:600 14px Jost,Arial,sans-serif;color:var(--muted);cursor:pointer}
+.steps button[aria-pressed=true]{background:var(--goldg);border-color:#e9cd8a;color:#1a1208}
+.steps button.cx[aria-pressed=true]{background:#3a332c;border-color:#3a332c;color:var(--ink)}
+.box{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--card)}
+.box h3{font:600 13px Jost,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+.kv{display:grid;grid-template-columns:90px minmax(0,1fr);gap:4px 10px;font-size:15px}.kv span:nth-child(odd){color:var(--muted)}
+.kv span{overflow-wrap:anywhere}
+.oi{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0}
+.oi .th{width:48px;height:48px;border-radius:10px;overflow:hidden;background:#0f0d0b}.oi .th img{width:100%;height:100%;object-fit:cover}.oi .th .ph{width:100%;height:100%;font-size:9px}
+.tot{display:flex;justify-content:space-between;font-size:15px;padding-top:4px}.tot.big{font-weight:600;font-size:17px;border-top:1px solid var(--line);margin-top:6px;padding-top:8px}
+.proofimg{display:block;width:140px;height:140px;border-radius:12px;overflow:hidden;border:1px solid var(--edge);background:#0f0d0b}.proofimg img{width:100%;height:100%;object-fit:cover}
+.row2{display:flex;gap:8px;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:640px){.grid2{grid-template-columns:minmax(0,1fr)}}
+/* products */
+.prod{display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:14px;align-items:center;border-radius:20px;padding:10px 14px 10px 10px}
+.prod .th{width:78px;height:78px;border-radius:14px;overflow:hidden;position:relative}.prod .th img{width:100%;height:100%;object-fit:cover}.prod .th .ph{width:100%;height:100%;font-size:11px}
+.prod .th .cnt{position:absolute;right:4px;bottom:4px;background:rgba(0,0,0,.75);color:#fff;font-size:11px;border-radius:999px;padding:0 6px}
+.prod h3{font:600 17px Jost,Arial,sans-serif;margin:0}
+.prod .meta{font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.prod .meta s{opacity:.7}
+.acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:700px){.prod{grid-template-columns:64px minmax(0,1fr)}.prod .th{width:64px;height:64px}.acts{grid-column:1/-1;justify-content:flex-start}}
+.sw{display:inline-flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;min-height:38px;user-select:none}
+.sw input{appearance:none;-webkit-appearance:none;width:44px;height:26px;border-radius:999px;background:rgba(255,255,255,.14);position:relative;padding:0;border:0;cursor:pointer;flex:none;transition:background .15s}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.sw input:checked{background:var(--gold)}.sw input:checked::after{left:21px}
+form.ed{padding:26px;display:grid;gap:14px}
+form.ed h2{font-size:28px}
+.two,.three{display:grid;gap:12px;align-items:end}.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:560px){.two,.three{grid-template-columns:minmax(0,1fr)}}
+.hint{font-weight:400;color:var(--muted);font-size:13px}
+.photos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:480px){.photos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ph-slot{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:#0f0d0b;border:1px solid var(--line)}
+.ph-slot img{width:100%;height:100%;object-fit:cover}
+.ph-slot .cov{position:absolute;left:6px;top:6px;background:var(--goldg);color:#1a1208;font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px}
+.ph-slot .ctl{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;padding:4px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.45))}
+.ph-slot .ctl button{width:30px;height:30px;border-radius:50%;border:0;background:rgba(11,10,9,.85);cursor:pointer;font-size:15px;color:var(--ink)}
+.ph-add{aspect-ratio:1;border-radius:14px;border:1.5px dashed var(--gold);background:var(--card);display:grid;place-items:center;text-align:center;color:var(--gold2);font-size:13px;cursor:pointer;padding:6px}
+.ph-add.over{background:rgba(212,175,95,.1)}
+.edfoot{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.cdlg{padding:26px;display:grid;gap:14px;max-width:420px}
+.btn.load{position:relative;color:transparent!important}
+.btn.load::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;border:2.5px solid var(--gold);border-right-color:transparent;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="demo" id="demo" hidden>Demo mode: nothing is saved online yet, only in this browser. Follow the setup guide to connect Supabase.</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="lotus" viewBox="5.6 -.4 22.8 22.8"><circle cx="17" cy="11" r="10.4" fill="none" stroke="currentColor" stroke-width=".7"/><circle cx="17" cy="11" r="8.9" fill="none" stroke="currentColor" stroke-width=".35"/><path d="M9.6 14.6c1.4 1.9 3.6 3 6.3 3.1M10.6 15.9l-1.5.2M11.9 16.8l-1 .9M10.1 14.4l-1.4-.6" fill="none" stroke="currentColor" stroke-width=".35" stroke-linecap="round"/><text x="17.2" y="14.5" text-anchor="middle" font-family="Playfair Display, Didot, Georgia, serif" font-size="8.4" font-weight="600" letter-spacing="-.5" textLength="12.6" lengthAdjust="spacingAndGlyphs" fill="currentColor">MC</text></symbol>
+  <symbol id="wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></symbol>
+</svg>
+<header class="top"><div class="wrap">
+  <span class="brand"><svg class="lotus" width="36" height="36"><use href="#lotus"/></svg><span>Mustafa <i>|</i> Dashboard</span></span>
+  <nav class="nav"><a href="index.html" target="_blank" rel="noopener">View shop ↗</a><a href="#" id="out" hidden>Sign out</a></nav>
+</div></header>
+
+<section class="login" id="login" hidden>
+  <form class="card glass" id="lf">
+    <div class="orn"><svg class="lotus" width="34" height="22"><use href="#lotus"/></svg></div>
+    <h1>Owner sign in</h1>
+    <label class="f">Email<input type="email" id="em" autocomplete="username" required></label>
+    <label class="f">Password<input type="password" id="pw" autocomplete="current-password" required></label>
+    <p class="err" id="lerr"></p>
+    <button class="btn ink" id="lbtn">Sign in</button>
+  </form>
+</section>
+
+<main id="app" hidden><div class="wrap">
+  <div class="tabs glass" role="tablist"><button role="tab" id="tabO" aria-selected="true">Orders <span class="n" id="newN" hidden></span></button><button role="tab" id="tabP" aria-selected="false">Products</button><button role="tab" id="tabS" aria-selected="false">Settings</button></div>
+
+  <section id="paneO">
+    <div class="head"><div><h1>Orders</h1><p>Every order from the shop. Tap one to manage it.</p></div><button class="btn" id="refresh">Refresh</button></div>
+    <div class="stats" id="ostats"></div>
+    <div class="chips" id="ochips"></div>
+    <div class="tools"><input type="search" id="oq" placeholder="Search order no, name or phone…" aria-label="Search orders"></div>
+    <div class="list" id="olist"></div>
+  </section>
+
+  <section id="paneP" hidden>
+    <div class="head"><div><h1>Your jewellery</h1><p>Post, edit and manage everything in your shop.</p></div><button class="btn ink" id="add">+ Add new item</button></div>
+    <div class="stats" id="stats"></div>
+    <div class="tools"><input type="search" id="q" placeholder="Search your items…" aria-label="Search your items"><select id="fc" aria-label="Filter by category"></select></div>
+    <div class="list" id="list"></div>
+  </section>
+  <section id="paneS" hidden>
+    <div class="head"><div><h1>Settings</h1><p>Change your numbers, payment details, social links and delivery. The shop updates as soon as you save.</p></div></div>
+    <form id="sf" novalidate style="display:grid;gap:16px;max-width:860px">
+      <div class="box"><h3>WhatsApp &amp; phone</h3><div class="two">
+        <label class="f">WhatsApp 1 <span class="hint">orders are sent here</span><input id="s_wa1" type="tel" inputmode="tel" placeholder="0320 5297002"></label>
+        <label class="f">WhatsApp 2 <span class="hint">optional</span><input id="s_wa2" type="tel" inputmode="tel" placeholder="0311 5581362"></label>
+        <label class="f">Call number 1<input id="s_ph1" type="tel" inputmode="tel"></label>
+        <label class="f">Call number 2 <span class="hint">optional</span><input id="s_ph2" type="tel" inputmode="tel"></label>
+        <label class="f">Email <span class="hint">optional</span><input id="s_em" type="email"></label>
+      </div><div class="row2" style="margin-top:12px"><button type="button" class="btn small" data-test="wa1">Test WhatsApp 1</button><button type="button" class="btn small" data-test="wa2">Test WhatsApp 2</button></div></div>
+      <div class="box"><h3>Payment</h3><div class="two">
+        <label class="f">Easypaisa number<input id="s_ep" type="tel" inputmode="tel" placeholder="0311 5581362"></label>
+        <label class="f">Account title <span class="hint">name on the Easypaisa account, optional</span><input id="s_ept" maxlength="60"></label>
+      </div><p class="hint" style="margin:10px 0 0">Cash on Delivery is always on. Customers paying by Easypaisa see this number and title at checkout.</p></div>
+      <div class="box"><h3>Social links</h3><div style="display:grid;gap:12px">
+        <label class="f">Instagram link<input id="s_ig" type="url" inputmode="url" placeholder="https://www.instagram.com/yourpage"></label>
+        <label class="f">Facebook link<input id="s_fb" type="url" inputmode="url" placeholder="https://www.facebook.com/yourpage"></label>
+        <label class="f">TikTok link<input id="s_tt" type="url" inputmode="url" placeholder="https://www.tiktok.com/@yourname"></label>
+      </div><div class="row2" style="margin-top:12px"><button type="button" class="btn small" data-test="ig">Open Instagram</button><button type="button" class="btn small" data-test="fb">Open Facebook</button><button type="button" class="btn small" data-test="tt">Open TikTok</button></div><p class="hint" style="margin:10px 0 0">Leave a link empty to hide that button on the shop.</p></div>
+      <div class="box"><h3>Delivery</h3><div class="two">
+        <label class="f">Free delivery city<input id="s_city" maxlength="60" placeholder="Rawalpindi"></label>
+        <label class="f">Delivery fee, other cities (Rs) <span class="hint">empty = confirmed on WhatsApp</span><input id="s_fee" type="number" inputmode="numeric" min="0" step="1"></label>
+      </div></div>
+      <div class="box"><h3>Shop page text</h3><div style="display:grid;gap:12px">
+        <label class="f">Announcement bar <span class="hint">shown at the very top · empty = hidden</span><input id="s_ann" maxlength="140" placeholder="Eid sale: 15% off all sets · Free delivery in Rawalpindi"></label>
+        <label class="f">Exchange / return policy <span class="hint">shown in Questions · empty = hidden</span><textarea id="s_pol" maxlength="1000" placeholder="If a piece arrives broken or wrong, send us a video on WhatsApp within 3 days and we will exchange it."></textarea></label>
+      </div></div>
+      <p class="err" id="serr"></p>
+      <div class="edfoot" style="justify-content:flex-start"><button class="btn ink" id="ssave">Save settings</button><span class="hint" id="ssaved" style="align-self:center"></span></div>
+    </form>
+  </section>
+</div></main>
+
+<dialog id="od"><div style="position:relative"><button class="x" id="odX" aria-label="Close">×</button><div class="od" id="odBody"></div></div></dialog>
+
+<dialog id="ed"><form class="ed" id="ef" novalidate>
+  <h2 id="etitle">Add new item</h2>
+  <div><b style="font-size:14px">Photos</b> <span class="hint">up to 4 · the first one is the cover</span><div class="photos" id="photos" style="margin-top:8px"></div><input type="file" id="file" accept="image/*" multiple hidden></div>
+  <label class="f">Item name<input id="nm" maxlength="80" placeholder="e.g. Gold-plated Kundan necklace set" required></label>
+  <label class="f">Category<select id="ct"></select></label>
+  <div class="three">
+    <label class="f">Price (Rs) <span class="hint">empty = on request</span><input id="prc" type="number" inputmode="numeric" min="0" step="1"></label>
+    <label class="f">Sale price (Rs) <span class="hint">optional</span><input id="sale" type="number" inputmode="numeric" min="0" step="1"></label>
+    <label class="f">Stock <span class="hint">empty = no limit</span><input id="stk" type="number" inputmode="numeric" min="0" step="1"></label>
+  </div>
+  <label class="f">Description<textarea id="ds" maxlength="600" placeholder="Colour, style, occasion…"></textarea></label>
+  <div class="three">
+    <label class="f">Material <span class="hint">optional</span><input id="mat" maxlength="120" placeholder="Gold-plated, Kundan stones"></label>
+    <label class="f">Size / length <span class="hint">optional</span><input id="sz" maxlength="120" placeholder="Necklace 16 in, adjustable"></label>
+    <label class="f">In the set <span class="hint">optional</span><input id="inc" maxlength="160" placeholder="Necklace, earrings, tikka"></label>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:18px"><label class="sw"><input type="checkbox" id="st" checked>In stock</label><label class="sw"><input type="checkbox" id="ft">Showcase (big slider on top)</label></div>
+  <p class="err" id="eerr"></p>
+  <div class="edfoot"><button type="button" class="btn" id="cancel">Cancel</button><button class="btn ink" id="save">Save item</button></div>
+</form></dialog>
+
+<dialog id="cf"><div class="cdlg"><h2 style="font-size:24px" id="cfh">Delete this item?</h2><p id="cft" style="margin:0;color:var(--muted)"></p><div class="edfoot"><button class="btn" id="cno">Keep it</button><button class="btn danger" id="cyes">Delete</button></div></div></dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script>
+{
+const C=MC.config, esc=MC.esc, $=id=>document.getElementById(id), money=MC.money;
+let items=[], orders=[], editing=null, photos=[], q="", fc="All", oq="", ofilt="all", busy=false, curOrder=null;
+$('demo').hidden=MC.live;
+function toast(m,bad){document.querySelectorAll('.toast').forEach(x=>x.remove());const t=document.createElement('div');t.className='toast'+(bad?' bad':'');t.setAttribute('role','status');t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)}
+const errMsg=e=>(e&&e.message)?e.message:'Something went wrong. Please try again.';
+const when=d=>new Date(d).toLocaleString('en-PK',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+const SL={new:'New',confirmed:'Confirmed',dispatched:'Dispatched',delivered:'Delivered',cancelled:'Cancelled'};
+const PL={pending:'Payment to verify',verified:'Payment verified',rejected:'Payment rejected'};
+
+$('ct').innerHTML=C.CATEGORIES.map(c=>`<option>${esc(c)}</option>`).join('');
+$('fc').innerHTML=['All',...C.CATEGORIES].map(c=>`<option value="${esc(c)}">${c==='All'?'All categories':esc(c)}</option>`).join('');
+
+/* ---------- login & tabs ---------- */
+async function start(){
+  const s=await MC.auth.session();
+  if(!s){$('login').hidden=false;$('app').hidden=true;$('out').hidden=true;return}
+  $('login').hidden=true;$('app').hidden=false;$('out').hidden=!MC.live;
+  await Promise.all([loadOrders(),loadItems(),loadSettings()]);
+}
+$('lf').addEventListener('submit',async e=>{e.preventDefault();$('lerr').textContent='';$('lbtn').disabled=true;
+  try{await MC.auth.signIn($('em').value.trim(),$('pw').value);await start()}catch(x){$('lerr').textContent=errMsg(x)}finally{$('lbtn').disabled=false}});
+$('out').addEventListener('click',async e=>{e.preventDefault();await MC.auth.signOut();start()});
+function tab(w){for(const [k,t,p] of [['o','tabO','paneO'],['p','tabP','paneP'],['s','tabS','paneS']]){$(t).setAttribute('aria-selected',k===w);$(p).hidden=k!==w}try{sessionStorage.setItem('mc_tab',w)}catch(e){}}
+$('tabO').onclick=()=>tab('o');$('tabP').onclick=()=>tab('p');$('tabS').onclick=()=>tab('s');
+try{const t=sessionStorage.getItem('mc_tab');if(t==='p'||t==='s')tab(t)}catch(e){}
+
+/* ================= ORDERS ================= */
+async function loadOrders(quiet){
+  if(!quiet)$('olist').innerHTML='<div class="empty glass">Loading orders…</div>';
+  try{orders=await MC.listOrders()}catch(x){if(!quiet)$('olist').innerHTML='<div class="empty glass"><h3>Could not load orders</h3><p>'+esc(errMsg(x))+'</p></div>';return}
+  drawOrders();
+}
+$('refresh').onclick=async()=>{const b=$('refresh');b.classList.add('load');await loadOrders(true);b.classList.remove('load');toast('Orders updated')};
+setInterval(()=>{if(!document.hidden&&!$('app').hidden&&!$('od').open)loadOrders(true)},60000);
+function drawOrders(){
+  const n=s=>orders.filter(o=>o.status===s).length, pend=orders.filter(o=>o.payment_status==='pending'&&o.status!=='cancelled').length;
+  const m=new Date(),thisMonth=orders.filter(o=>{const d=new Date(o.created_at);return d.getMonth()===m.getMonth()&&d.getFullYear()===m.getFullYear()&&o.status!=='cancelled'});
+  const val=thisMonth.reduce((s,o)=>s+(o.total||0),0);
+  $('newN').textContent=n('new');$('newN').hidden=!n('new');
+  $('ostats').innerHTML=[[n('new'),'New orders'],[pend,'Payments to verify'],[n('confirmed')+n('dispatched'),'In progress'],[money(val),'Order value this month']].map(([v,l])=>`<div class="stat glass"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
+  const F=[['all','All',orders.length],['new','New',n('new')],['pay','Payment to verify',pend],['confirmed','Confirmed',n('confirmed')],['dispatched','Dispatched',n('dispatched')],['delivered','Delivered',n('delivered')],['cancelled','Cancelled',n('cancelled')]];
+  $('ochips').innerHTML=F.map(([k,l,c])=>`<button class="chip" data-f="${k}" aria-pressed="${k===ofilt}">${l}<span class="c">${c}</span></button>`).join('');
+  const s=oq.toLowerCase(), sd=oq.replace(/\D/g,'');
+  const shown=orders.filter(o=>(ofilt==='all'||(ofilt==='pay'?(o.payment_status==='pending'&&o.status!=='cancelled'):o.status===ofilt))&&(!s||o.order_no.toLowerCase().includes(s)||o.customer_name.toLowerCase().includes(s)||(sd.length>=4&&o.phone.replace(/\D/g,'').includes(sd))));
+  if(!orders.length){$('olist').innerHTML='<div class="empty glass"><h3>No orders yet</h3><p>When a customer places an order in the shop, it appears here instantly with all their details.</p></div>';return}
+  if(!shown.length){$('olist').innerHTML='<div class="empty glass">No orders match.</div>';return}
+  $('olist').innerHTML=shown.map(o=>{const qty=o.items.reduce((a,i)=>a+i.qty,0);return `<button class="ord glass" data-id="${esc(o.id)}"><div><div class="no">${esc(o.order_no)}</div><div class="sub">${esc(when(o.created_at))}</div></div><div class="mid"><div style="font-weight:600">${esc(o.customer_name)}</div><div class="sub">${esc(o.city)} · ${qty} item${qty>1?'s':''}</div></div><div><div class="amt">${esc(money(o.total))}${o.has_unpriced||o.delivery_fee==null?' +':''}</div><div class="pills"><span class="pill s-${esc(o.status)}">${SL[o.status]||esc(o.status)}</span>${o.payment_method==='easypaisa'?`<span class="pill p-${esc(o.payment_status)}">${PL[o.payment_status]||''}</span>`:'<span class="pill p-cod">COD</span>'}</div></div></button>`}).join('');
+}
+$('ochips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;ofilt=b.dataset.f;drawOrders()});
+$('oq').addEventListener('input',e=>{oq=e.target.value.trim();drawOrders()});
+$('olist').addEventListener('click',e=>{const b=e.target.closest('.ord');if(!b)return;const o=orders.find(x=>String(x.id)===b.dataset.id);if(o)openOrder(o)});
+
+const odlg=$('od');$('odX').onclick=()=>odlg.close();odlg.addEventListener('click',e=>{if(e.target===odlg)odlg.close()});
+function custMsg(o,kind){const first=o.customer_name.split(' ')[0];
+  return {confirmed:`Assalam o Alaikum ${first}! Your ${C.SHOP_NAME} order ${o.order_no} is confirmed. Total: ${money(o.total)}${o.has_unpriced||o.delivery_fee==null?' + delivery/price to be confirmed':''}. We will let you know when it is dispatched. Thank you!`,
+    dispatched:`Assalam o Alaikum ${first}! Your ${C.SHOP_NAME} order ${o.order_no} has been dispatched and is on its way to you.${o.payment_method==='cod'?' Please keep '+money(o.total)+' ready for cash on delivery.':''} Thank you!`,
+    delivered:`Assalam o Alaikum ${first}! Your ${C.SHOP_NAME} order ${o.order_no} has been delivered. We hope you love it! Please share a picture with us 💕`,
+    payment:`Assalam o Alaikum ${first}, we could not verify the Easypaisa payment for order ${o.order_no}. Please send the payment screenshot here.`,
+    hello:`Assalam o Alaikum ${first}, this is ${C.SHOP_NAME} about your order ${o.order_no}.`}[kind]}
+async function openOrder(o){
+  curOrder=o;const ep=o.payment_method==='easypaisa';
+  const itemsHTML=o.items.map(i=>{const u=MC.safeImg(i.image);return `<div class="oi"><div class="th">${u?`<img src="${esc(u)}" alt="">`:'<div class="ph">No photo</div>'}</div><div><div style="font-weight:600">${esc(i.name)}</div><div style="font-size:14px;color:var(--muted)">${i.qty} × ${esc(i.price==null?'price on request':money(i.price))}</div></div><div style="font-weight:600">${esc(i.price==null?'—':money(i.price*i.qty))}</div></div>`}).join('');
+  const waC=MC.waTo(o.phone);
+  $('odBody').innerHTML=`<div><h2>${esc(o.order_no)}</h2><div style="color:var(--muted)">Placed ${esc(when(o.created_at))}${o.updated_at&&o.updated_at!==o.created_at?' · updated '+esc(when(o.updated_at)):''}</div></div>
+  <div><b style="font-size:14px">Status</b><div class="steps" id="steps" style="margin-top:8px">${['new','confirmed','dispatched','delivered','cancelled'].map(s=>`<button data-s="${s}" class="${s==='cancelled'?'cx':''}" aria-pressed="${o.status===s}">${SL[s]}</button>`).join('')}</div><div class="hint" style="margin-top:6px">Stock goes down when you confirm, and comes back if you cancel a confirmed order.</div></div>
+  <div class="grid2">
+    <div class="box"><h3>Customer</h3><div class="kv"><span>Name</span><span>${esc(o.customer_name)}</span><span>Phone</span><span>${esc(o.phone)}</span><span>City</span><span>${esc(o.city)}</span><span>Address</span><span>${esc(o.address)}</span>${o.note?`<span>Note</span><span>${esc(o.note)}</span>`:''}</div>
+      <div class="row2" style="margin-top:12px"><a class="btn wa small" href="${esc(MC.wa(custMsg(o,'hello'),waC))}" target="_blank" rel="noopener"><svg width="16" height="16"><use href="#wa"/></svg>WhatsApp</a><a class="btn small" href="tel:${esc(o.phone.replace(/[^\d+]/g,''))}">Call</a><button class="btn small" id="cpyAddr">Copy address</button></div></div>
+    <div class="box"><h3>Payment</h3>${ep?`<div class="kv"><span>Method</span><span>Easypaisa (advance)</span><span>Txn ID</span><span>${esc(o.txn_id||'—')}</span><span>Status</span><span><span class="pill p-${esc(o.payment_status)}">${PL[o.payment_status]}</span></span></div><div id="proofBox" style="margin-top:10px">${o.proof_path?'<span class="hint">Loading screenshot…</span>':'<span class="hint">No screenshot uploaded.</span>'}</div><div class="row2" style="margin-top:12px"><button class="btn small" data-p="verified" style="border-color:var(--ok);color:var(--ok)">✓ Verify</button><button class="btn small danger" data-p="rejected">✕ Reject</button>${o.payment_status!=='pending'?'<button class="btn small" data-p="pending">Reset</button>':''}</div>`:`<div class="kv"><span>Method</span><span>Cash on Delivery</span><span>Collect</span><span>${esc(money(o.total))}${o.has_unpriced||o.delivery_fee==null?' + to be confirmed':''}</span></div>`}</div>
+  </div>
+  <div class="box"><h3>Items</h3>${itemsHTML}<div class="tot"><span>Subtotal</span><span>${esc(money(o.subtotal))}${o.has_unpriced?' +':''}</span></div><div class="tot"><span>Delivery</span><span>${o.delivery_fee===0?'Free':(o.delivery_fee==null?'To be confirmed':esc(money(o.delivery_fee)))}</span></div><div class="tot big"><span>Total</span><span>${esc(money(o.total))}${o.has_unpriced||o.delivery_fee==null?' +':''}</span></div></div>
+  <div class="box"><h3>Message the customer</h3><div class="row2"><a class="btn small" target="_blank" rel="noopener" href="${esc(MC.wa(custMsg(o,'confirmed'),waC))}">“Order confirmed”</a><a class="btn small" target="_blank" rel="noopener" href="${esc(MC.wa(custMsg(o,'dispatched'),waC))}">“Dispatched”</a><a class="btn small" target="_blank" rel="noopener" href="${esc(MC.wa(custMsg(o,'delivered'),waC))}">“Delivered”</a>${ep?`<a class="btn small" target="_blank" rel="noopener" href="${esc(MC.wa(custMsg(o,'payment'),waC))}">“Send payment proof”</a>`:''}</div></div>
+  <label class="f">Private note <span class="hint">only you see this</span><textarea id="anote" maxlength="500" placeholder="e.g. Sent via TCS, tracking 123…">${esc(o.admin_note||'')}</textarea></label>
+  <div class="edfoot"><button class="btn" id="saveNote">Save note</button></div>`;
+  if(!odlg.open)odlg.showModal();
+  $('cpyAddr').onclick=async()=>{const t=`${o.customer_name}\n${o.phone}\n${o.address}\n${o.city}`;try{await navigator.clipboard.writeText(t);toast('Address copied')}catch(e){toast(t)}};
+  for(const b of $('steps').querySelectorAll('button'))b.onclick=async()=>{const s=b.dataset.s;if(s===o.status)return;b.classList.add('load');
+    try{await MC.setOrderStatus(o.id,s);await refreshOne(o.id);toast('Marked '+SL[s]+(['confirmed','dispatched','delivered'].includes(s)?'. Send the customer a message below.':''));loadItems(true)}catch(x){toast(errMsg(x),true)}finally{b.classList.remove('load')}};
+  for(const b of $('odBody').querySelectorAll('[data-p]'))b.onclick=async()=>{b.classList.add('load');try{await MC.updateOrder(o.id,{payment_status:b.dataset.p});await refreshOne(o.id);toast(b.dataset.p==='verified'?'Payment verified':b.dataset.p==='rejected'?'Payment rejected. Ask the customer for proof.':'Payment set back to “to verify”')}catch(x){toast(errMsg(x),true)}finally{b.classList.remove('load')}};
+  $('saveNote').onclick=async()=>{try{await MC.updateOrder(o.id,{admin_note:$('anote').value});o.admin_note=$('anote').value;toast('Note saved')}catch(x){toast(errMsg(x),true)}};
+  if(ep&&o.proof_path){const u=await MC.proofUrl(o);const box=$('proofBox');if(box&&curOrder===o)box.innerHTML=u?`<a class="proofimg" href="${esc(u)}" target="_blank" rel="noopener" title="Open full size"><img src="${esc(u)}" alt="Payment screenshot"></a><div class="hint" style="margin-top:4px">Tap to open full size</div>`:'<span class="hint">Could not load the screenshot.</span>'}
+}
+async function refreshOne(id){orders=await MC.listOrders();drawOrders();const o=orders.find(x=>x.id===id);if(o&&odlg.open)openOrder(o)}
+odlg.addEventListener('close',()=>{curOrder=null});
+
+/* ================= PRODUCTS ================= */
+async function loadItems(quiet){
+  if(!quiet)$('list').innerHTML='<div class="empty glass">Loading your items…</div>';
+  try{items=await MC.list()}catch(x){$('list').innerHTML='<div class="empty glass"><h3>Could not load items</h3><p>'+esc(errMsg(x))+'</p></div>';return}
+  draw();
+}
+function priceMeta(i){if(i.sale_price!=null&&i.price!=null&&i.sale_price<i.price)return `<span>${esc(money(i.sale_price))} <s>${esc(money(i.price))}</s></span>`;return `<span>${esc(MC.price(MC.priceOf(i)))}</span>`}
+function draw(){
+  const n=items.length,ins=items.filter(i=>i.in_stock).length,low=items.filter(i=>i.in_stock&&i.stock!=null&&i.stock<=3).length;
+  $('stats').innerHTML=[[n,'Total items'],[ins,'In stock'],[n-ins,'Sold out'],[low,'Low stock (3 or less)']].map(([v,l])=>`<div class="stat glass"><b>${v}</b><span>${l}</span></div>`).join('');
+  const shown=items.filter(i=>(fc==='All'||i.category===fc)&&(!q||i.name.toLowerCase().includes(q)));
+  if(!n){$('list').innerHTML='<div class="empty glass"><h3>No jewellery posted yet</h3><p>Tap “Add new item” to post your first piece. It appears in the shop straight away.</p></div>';return}
+  if(!shown.length){$('list').innerHTML='<div class="empty glass">No items match this search.</div>';return}
+  $('list').innerHTML=shown.map(i=>{const u=MC.safeImg(i.images[0]);return `<div class="prod glass" data-id="${esc(i.id)}"><div class="th">${u?`<img src="${esc(u)}" alt="">`:'<div class="ph">No photo</div>'}${i.images.length>1?`<span class="cnt">${i.images.length}</span>`:''}</div><div><h3>${esc(i.name)}</h3><div class="meta"><span>${esc(i.category)}</span>${priceMeta(i)}${i.stock!=null?`<span style="${i.stock<=3?'color:var(--warn);font-weight:600':''}">${i.stock} in stock</span>`:''}${i.featured?'<span class="badge feat">Showcase</span>':''}</div></div><div class="acts"><label class="sw"><input type="checkbox" data-k="in_stock" ${i.in_stock?'checked':''}>In stock</label><label class="sw"><input type="checkbox" data-k="featured" ${i.featured?'checked':''}>Showcase</label><button class="btn small" data-a="link">Copy link</button><button class="btn small" data-a="edit">Edit</button><button class="btn small danger" data-a="del">Delete</button></div></div>`}).join('');
+}
+$('q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();draw()});
+$('fc').addEventListener('change',e=>{fc=e.target.value;draw()});
+$('list').addEventListener('change',async e=>{const cb=e.target.closest('input[data-k]');if(!cb)return;const it=items.find(x=>String(x.id)===cb.closest('.prod').dataset.id);const k=cb.dataset.k,v=cb.checked;
+  if(k==='in_stock'&&v&&it.stock===0){cb.checked=false;toast('Stock is 0. Edit the item and set the stock first.',true);return}
+  cb.disabled=true;try{await MC.update(it.id,{[k]:v});it[k]=v;toast(k==='in_stock'?(v?'Marked in stock':'Marked sold out'):(v?'Added to the showcase slider':'Removed from the showcase'));draw()}catch(x){cb.checked=!v;toast(errMsg(x),true)}finally{cb.disabled=false}});
+$('list').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const it=items.find(x=>String(x.id)===b.closest('.prod').dataset.id);
+  if(b.dataset.a==='edit')openEd(it);else if(b.dataset.a==='link')copyLink(it);else askDel(it)});
+async function copyLink(it){const base=location.href.split('#')[0].replace(/admin\.html.*$/,'');const url=base+'index.html#p-'+it.id;try{await navigator.clipboard.writeText(url);toast('Link copied: paste it on Instagram, TikTok or WhatsApp')}catch(e){toast('Link: '+url)}}
+
+/* ---------- product editor with up to 4 photos ---------- */
+function drawPhotos(){
+  $('photos').innerHTML=photos.map((p,i)=>`<div class="ph-slot"><img src="${esc(p.preview||MC.safeImg(p.url))}" alt="">${i===0?'<span class="cov">Cover</span>':''}<div class="ctl"><button type="button" data-m="${i}" data-d="-1" aria-label="Move left" ${i===0?'disabled style="opacity:.4"':''}>‹</button><button type="button" data-r="${i}" aria-label="Remove photo">✕</button><button type="button" data-m="${i}" data-d="1" aria-label="Move right" ${i===photos.length-1?'disabled style="opacity:.4"':''}>›</button></div></div>`).join('')+(photos.length<4?`<label class="ph-add" id="phAdd" for="file">+ Add photo<br><span style="font-size:11px;color:var(--muted)">${4-photos.length} left</span></label>`:'');
+  const a=$('phAdd');if(a){a.addEventListener('dragover',e=>{e.preventDefault();a.classList.add('over')});a.addEventListener('dragleave',()=>a.classList.remove('over'));a.addEventListener('drop',e=>{e.preventDefault();a.classList.remove('over');addFiles(e.dataTransfer.files)})}
+}
+$('photos').addEventListener('click',e=>{const m=e.target.closest('[data-m]'),r=e.target.closest('[data-r]');
+  if(m){const i=+m.dataset.m,j=i+ +m.dataset.d;if(j<0||j>=photos.length)return;[photos[i],photos[j]]=[photos[j],photos[i]];drawPhotos()}
+  if(r){const p=photos.splice(+r.dataset.r,1)[0];if(p.preview)URL.revokeObjectURL(p.preview);drawPhotos()}});
+function addFiles(list){for(const f of list){if(photos.length>=4){toast('Maximum 4 photos');break}if(!f.type.startsWith('image/')){toast('Please choose picture files',true);continue}photos.push({file:f,preview:URL.createObjectURL(f)})}drawPhotos()}
+$('file').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});
+function openEd(it){editing=it||null;$('eerr').textContent='';$('etitle').textContent=it?'Edit item':'Add new item';
+  photos=it?it.images.map((u,i)=>({url:u,path:(it.image_paths||[])[i]||''})):[];drawPhotos();
+  $('nm').value=it?it.name:'';$('ct').value=it?it.category:C.CATEGORIES[0];$('prc').value=it&&it.price!=null?it.price:'';$('sale').value=it&&it.sale_price!=null?it.sale_price:'';$('stk').value=it&&it.stock!=null?it.stock:'';
+  $('ds').value=it?(it.description||''):'';$('mat').value=it?(it.material||''):'';$('sz').value=it?(it.size||''):'';$('inc').value=it?(it.includes||''):'';$('st').checked=it?!!it.in_stock:true;$('ft').checked=it?!!it.featured:false;$('ed').showModal();$('nm').focus()}
+$('add').addEventListener('click',()=>openEd(null));
+$('cancel').addEventListener('click',()=>$('ed').close());
+$('ed').addEventListener('close',()=>{for(const p of photos)if(p.preview)URL.revokeObjectURL(p.preview)});
+const num=v=>{v=String(v).trim();if(v==='')return null;const n=+v;return Number.isFinite(n)&&n>=0?Math.round(n):NaN};
+$('ef').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;
+  const name=$('nm').value.trim(),price=num($('prc').value),sale=num($('sale').value),stock=num($('stk').value);
+  const bad=m=>{$('eerr').textContent=m};
+  if(!name){bad('Please give the item a name.');$('nm').focus();return}
+  if(Number.isNaN(price)||Number.isNaN(sale)||Number.isNaN(stock)){bad('Price, sale price and stock must be whole numbers, or left empty.');return}
+  if(sale!=null&&price==null){bad('Add the normal price too, so the sale price can be shown against it.');return}
+  if(sale!=null&&sale>=price){bad('The sale price should be lower than the normal price.');return}
+  busy=true;const sv=$('save');sv.disabled=true;sv.textContent=photos.some(p=>p.file)?'Uploading photos…':'Saving…';$('eerr').textContent='';
+  try{await MC.save({...(editing||{}),name,category:$('ct').value,price,sale_price:sale,stock,description:$('ds').value.trim(),material:$('mat').value,size:$('sz').value,includes:$('inc').value,in_stock:stock===0?false:$('st').checked,featured:$('ft').checked},photos);
+    $('ed').close();toast(editing?'Item updated':'Item posted to your shop');await loadItems(true)}
+  catch(x){bad(errMsg(x))}finally{busy=false;sv.disabled=false;sv.textContent='Save item'}});
+
+let delIt=null;
+function askDel(it){delIt=it;$('cft').textContent='“'+it.name+'” will be removed from your shop. This cannot be undone.';$('cf').showModal()}
+$('cno').addEventListener('click',()=>$('cf').close());
+$('cyes').addEventListener('click',async()=>{$('cyes').disabled=true;try{await MC.remove(delIt);$('cf').close();toast('Item deleted');await loadItems(true)}catch(x){toast(errMsg(x),true)}finally{$('cyes').disabled=false}});
+
+/* ================= SETTINGS ================= */
+const SF={wa1:'whatsapp1',wa2:'whatsapp2',ph1:'phone1',ph2:'phone2',em:'email',ep:'easypaisa_number',ept:'easypaisa_title',ig:'instagram',fb:'facebook',tt:'tiktok',city:'free_city',ann:'announcement',pol:'exchange_policy'};
+async function loadSettings(){try{const s=await MC.getSettings();MC.applySettings(s);for(const [k,f] of Object.entries(SF))$('s_'+k).value=s[f]||'';$('s_fee').value=s.delivery_fee_other??'';
+  $('ssaved').textContent=s.updated_at?'Last saved '+when(s.updated_at):''}catch(x){$('serr').textContent='Could not load settings: '+errMsg(x)}}
+const digits=v=>String(v).replace(/\D/g,'');
+function cleanUrl(v){v=v.trim();if(!v)return '';if(!/^https?:\/\//i.test(v))v='https://'+v.replace(/^\/+/,'');v=v.replace(/^http:/i,'https:');try{const u=new URL(v);u.search='';u.hash='';return u.toString()}catch(e){return null}}
+function readSettings(){const v={};for(const [k,f] of Object.entries(SF))v[f]=$('s_'+k).value.trim();const fee=$('s_fee').value.trim();v.delivery_fee_other=fee===''?null:Math.round(+fee);
+  for(const k of ['instagram','facebook','tiktok']){const c=cleanUrl(v[k]);if(c===null)return{err:'The '+{instagram:'Instagram',facebook:'Facebook',tiktok:'TikTok'}[k]+' link does not look right. Paste the full link from the app.',id:'s_'+{instagram:'ig',facebook:'fb',tiktok:'tt'}[k]};v[k]=c}
+  if(v.instagram&&!/instagram\.com/i.test(v.instagram))return{err:'The Instagram link should be an instagram.com link.',id:'s_ig'};
+  if(v.facebook&&!/(facebook\.com|fb\.com|fb\.me)/i.test(v.facebook))return{err:'The Facebook link should be a facebook.com link.',id:'s_fb'};
+  if(v.tiktok&&!/tiktok\.com/i.test(v.tiktok))return{err:'The TikTok link should be a tiktok.com link.',id:'s_tt'};
+  for(const [k,id,req] of [['whatsapp1','s_wa1',1],['whatsapp2','s_wa2',0],['phone1','s_ph1',0],['phone2','s_ph2',0],['easypaisa_number','s_ep',0]]){const d=digits(v[k]);if((req||v[k])&&(d.length<10||d.length>13))return{err:'Please check this number: it should look like 0300 1234567.',id}}
+  if(v.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email))return{err:'Please check the email address.',id:'s_em'};
+  if(v.free_city.length<2)return{err:'Please write the free delivery city.',id:'s_city'};
+  if(v.delivery_fee_other!=null&&(!Number.isFinite(v.delivery_fee_other)||v.delivery_fee_other<0||v.delivery_fee_other>100000))return{err:'Delivery fee must be a number, or left empty.',id:'s_fee'};
+  return{v}}
+$('sf').addEventListener('submit',async e=>{e.preventDefault();$('serr').textContent='';const r=readSettings();if(r.err){$('serr').textContent=r.err;$(r.id).focus();return}
+  const b=$('ssave');b.disabled=true;b.classList.add('load');
+  try{await MC.saveSettings(r.v);for(const k of ['ig','fb','tt'])$('s_'+k).value=r.v[SF[k]];$('ssaved').textContent='Saved '+when(new Date());toast('Settings saved. The shop is updated.')}catch(x){$('serr').textContent=errMsg(x)}finally{b.disabled=false;b.classList.remove('load')}});
+$('sf').addEventListener('click',e=>{const b=e.target.closest('[data-test]');if(!b)return;const k=b.dataset.test;let url='';
+  if(k==='wa1'||k==='wa2'){const n=$('s_'+k).value;if(digits(n).length<10){toast('Enter the number first',true);return}url='https://wa.me/'+MC.waTo(n)}
+  else{url=cleanUrl($('s_'+k).value)||'';if(!url){toast('Enter the link first',true);return}}
+  window.open(url,'_blank','noopener')});
+
+start();
+}
+</script>
+</body>
+</html>
