@@ -5,6 +5,7 @@
   const C = window.MC_CONFIG;
   const live = !!(C.SUPABASE_URL && C.SUPABASE_ANON_KEY && !C.SUPABASE_URL.startsWith("YOUR-") && window.supabase);
   const sb = live ? window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY) : null;
+  if (live) { try { const l = document.createElement("link"); l.rel = "preconnect"; l.href = new URL(C.SUPABASE_URL).origin; l.crossOrigin = ""; document.head.appendChild(l); } catch (e) {} }
   const STATUSES = ["new", "confirmed", "dispatched", "delivered", "cancelled"];
 
   // ---------- demo storage (falls back to memory when the browser blocks storage) ----------
@@ -29,7 +30,7 @@
   const toDataURL = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
   const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)));
   const digits = s => String(s || "").replace(/\D/g, "");
-  const friendly = e => { const m = (e && (e.message || e.error_description)) || ""; return new Error(m && !/JWT|fetch|PGRST|violates|permission/i.test(m) ? m : (/fetch/i.test(m) ? "No internet connection. Please try again." : "Something went wrong. Please try again.")); };
+  const friendly = e => { const m = (e && (e.message || e.error_description)) || ""; const err = new Error(m && !/JWT|fetch|PGRST|violates|permission/i.test(m) ? m : (/fetch/i.test(m) ? "No internet connection. Please try again." : "Something went wrong. Please try again.")); err.detail = [m, e && e.code, e && (e.statusCode || e.status)].filter(Boolean).join(" · "); return err; };
 
   // Normalise a product row: always has images[] and image_url = first photo.
   function norm(p) {
