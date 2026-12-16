@@ -205,7 +205,7 @@ const C=MC.config, esc=MC.esc, $=id=>document.getElementById(id), money=MC.money
 let items=[], orders=[], editing=null, photos=[], q="", fc="All", oq="", ofilt="all", busy=false, curOrder=null;
 $('demo').hidden=MC.live;
 function toast(m,bad){document.querySelectorAll('.toast').forEach(x=>x.remove());const t=document.createElement('div');t.className='toast'+(bad?' bad':'');t.setAttribute('role','status');t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)}
-const errMsg=e=>(e&&e.message)?e.message:'Something went wrong. Please try again.';
+const errMsg=e=>{const m=(e&&e.message)?e.message:'Something went wrong. Please try again.';const d=e&&e.detail;return d&&d!==m?m+' [Details for you: '+d+']':m};
 const when=d=>new Date(d).toLocaleString('en-PK',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
 const SL={new:'New',confirmed:'Confirmed',dispatched:'Dispatched',delivered:'Delivered',cancelled:'Cancelled'};
 const PL={pending:'Payment to verify',verified:'Payment verified',rejected:'Payment rejected'};
