@@ -256,7 +256,7 @@ $('olist').addEventListener('click',e=>{const b=e.target.closest('.ord');if(!b)r
 const odlg=$('od');$('odX').onclick=()=>odlg.close();odlg.addEventListener('click',e=>{if(e.target===odlg)odlg.close()});
 function custMsg(o,kind){const first=o.customer_name.split(' ')[0];
   return {confirmed:`Assalam o Alaikum ${first}! Your ${C.SHOP_NAME} order ${o.order_no} is confirmed. Total: ${money(o.total)}${o.has_unpriced||o.delivery_fee==null?' + delivery/price to be confirmed':''}. We will let you know when it is dispatched. Thank you!`,
-    dispatched:`Assalam o Alaikum ${first}! Your ${C.SHOP_NAME} order ${o.order_no} has been dispatched and is on its way to you.${o.payment_method==='cod'?' Please keep '+money(o.total)+' ready for cash on delivery.':''} Thank you!`,
+    dispatched:`Assalam o Alaikum ${first}! Your ${C.SHOP_NAME} order ${o.order_no} has been dispatched${o.delivery_fee!==0?' by '+(C.COURIER||'TCS'):''} and is on its way to you.${o.payment_method==='cod'?' Please keep '+money(o.total)+' ready for cash on delivery.':''} Thank you!`,
     delivered:`Assalam o Alaikum ${first}! Your ${C.SHOP_NAME} order ${o.order_no} has been delivered. We hope you love it! Please share a picture with us 💕`,
     payment:`Assalam o Alaikum ${first}, we could not verify the Easypaisa payment for order ${o.order_no}. Please send the payment screenshot here.`,
     hello:`Assalam o Alaikum ${first}, this is ${C.SHOP_NAME} about your order ${o.order_no}.`}[kind]}
