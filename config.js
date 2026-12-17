@@ -16,6 +16,7 @@ window.MC_CONFIG = {
   CURRENCY: "Rs",
 
   // Delivery
+  COURIER: "TCS",       // courier for cities other than FREE_CITY
   FREE_CITY: "Rawalpindi",                   // delivery is free here
   DELIVERY_FEE_OTHER: null,                  // e.g. 250 for Rs 250. null = "confirmed on WhatsApp"
 
