@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mustafa Collection · Your Style. Our Jewellery.</title>
-<meta name="claude:search" content="Online fashion jewellery shop for Mustafa Collection, a home-based business. Customers browse necklaces, pendants, earrings, bangles, rings and gift boxes, filter and sort them, add pieces to a cart, and check out by sending the full order to WhatsApp with cash on delivery or Easypaisa. Black and gold luxury look with a big showcase slider of featured pieces, a new arrivals row and an Instagram-style feed view, like a high-end jewellery brand site.">
+<meta name="claude:search" content="Online fashion jewellery shop for Mustafa Collection, ordered on WhatsApp. Customers browse necklaces, pendants, earrings, bangles, rings and gift boxes, filter and sort them, add pieces to a cart, and check out by sending the full order to WhatsApp with cash on delivery or Easypaisa. Black and gold luxury look with a big showcase slider of featured pieces, a new arrivals row and an Instagram-style feed view, like a high-end jewellery brand site.">
 <meta name="description" content="Mustafa Collection: fashion jewellery. Order on WhatsApp, cash on delivery, free delivery in Rawalpindi.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mustafa Collection">
@@ -297,6 +297,52 @@ form.co .pay{display:grid;gap:8px}
 .btn.load{position:relative;color:transparent!important}
 .btn.load::after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;border:2.5px solid #1a1208;border-right-color:transparent;animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+
+/* v7: premium polish */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(60% 40% at 50% -10%,rgba(232,201,127,.09),transparent 70%),radial-gradient(40% 30% at 100% 70%,rgba(212,175,95,.05),transparent 70%)}
+.btn.ink,.btn.gold{position:relative;overflow:hidden;isolation:isolate}
+.btn.ink::after,.btn.gold::after{content:"";position:absolute;inset:-2px;z-index:-1;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-120%);transition:transform .8s ease}
+.btn.ink:hover::after,.btn.gold:hover::after{transform:translateX(120%)}
+.ticker{margin-top:clamp(28px,4vw,48px);border-block:1px solid var(--line);background:linear-gradient(90deg,rgba(212,175,95,.06),rgba(212,175,95,.02),rgba(212,175,95,.06));overflow:hidden;display:flex;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.tk{display:flex;flex:none;align-items:center;gap:26px;padding:13px 13px;animation:tk 38s linear infinite;font:500 13.5px Marcellus,Georgia,serif;letter-spacing:.2em;text-transform:uppercase;color:var(--gold2)}
+.tk i{font-style:normal;color:var(--gold);opacity:.7;font-size:11px}
+.ticker:hover .tk{animation-play-state:paused}
+@keyframes tk{to{transform:translateX(-100%)}}
+@media(prefers-reduced-motion:reduce){.tk{animation:none}}
+.item{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.012))}
+.item::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(160deg,rgba(246,220,150,.55),transparent 40%,transparent 60%,rgba(169,124,47,.45));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .3s;pointer-events:none}
+.item:hover::before{opacity:1}
+.item .pic::after{content:"Quick view";position:absolute;left:50%;bottom:12px;transform:translate(-50%,8px);padding:7px 16px;border-radius:999px;background:rgba(11,10,9,.78);border:1px solid var(--edge);color:var(--gold2);font:500 12px Marcellus,Georgia,serif;letter-spacing:.16em;text-transform:uppercase;opacity:0;transition:opacity .25s,transform .25s;backdrop-filter:blur(6px);pointer-events:none}
+@media(hover:hover){.item:hover .pic::after{opacity:1;transform:translate(-50%,0)}}
+.item .pr{color:var(--gold2)}
+.item h3{font-size:19px;letter-spacing:.005em}
+.socials .soc{background:transparent!important;color:var(--gold2);border:1px solid var(--edge);transition:background .2s,color .2s,border-color .2s}
+.socials .soc:hover{background:var(--goldg)!important;color:#1a1208;border-color:#e9cd8a}
+footer{text-align:left;padding:clamp(40px,6vw,70px) 0 100px;background:linear-gradient(180deg,transparent,rgba(212,175,95,.035));border-top:1px solid var(--line)}
+.fgrid{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr));gap:clamp(22px,4vw,48px)}
+.fbrand p{margin:8px 0 0;max-width:320px}
+.fbrand .ftag{font:italic 500 20px "Playfair Display",Georgia,serif;color:var(--gold2);margin-top:14px}
+footer h4{font:500 12.5px Marcellus,Georgia,serif;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin:6px 0 14px}
+footer ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+footer ul a{color:var(--muted);text-decoration:none;transition:color .2s}
+footer ul a:hover{color:var(--gold2)}
+footer ul li{color:var(--muted);overflow-wrap:anywhere}
+footer .fsoc{justify-content:flex-start;margin:18px 0 0}
+footer .fsoc a{color:var(--gold2);transition:background .2s,color .2s}
+footer .fsoc a:hover{background:var(--goldg);color:#1a1208}
+.fbar{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:clamp(28px,4vw,44px);padding-top:18px;border-top:1px solid var(--line);font-size:13.5px;color:var(--faint)}
+.fbar a{color:var(--faint)}
+@media(max-width:900px){.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.fbrand{grid-column:1/-1}}
+@media(max-width:420px){.fgrid>div:last-child{grid-column:1/-1}}
+
+/* v8: mobile brand stacks into two lines */
+@media(max-width:640px){
+ .top .wrap>.brand{flex:1 1 auto;min-width:0;gap:8px}
+ .top .wrap>.brand span{display:flex;flex-direction:column;line-height:1.05;letter-spacing:.14em;font-size:14px;white-space:nowrap;overflow:hidden}
+ .top .wrap>.brand span i{display:block;height:0;overflow:hidden;font-size:0}
+ .top .wrap>.brand span{color:var(--ink)}
+}
+@media(max-width:370px){.top .wrap>.brand span{font-size:12px;letter-spacing:.08em}}
 </style>
 </head>
 <body>
@@ -329,7 +375,7 @@ form.co .pay{display:grid;gap:8px}
   <div class="brandline brand">Mustafa <i>&nbsp;|&nbsp;</i> Collection</div>
   <div class="orn" style="margin-top:14px"><svg class="lotus" width="34" height="22"><use href="#lotus"/></svg></div>
   <h1><span class="gt">Your Style.</span><br><em>Our Jewellery.</em></h1>
-  <p>Handpicked fashion jewellery, delivered to your door. Order in a few taps and pay cash on delivery.</p>
+  <p>Handpicked fashion jewellery. Order on WhatsApp in one tap and pay cash on delivery. Free delivery in <span class="cityname">Rawalpindi</span>, TCS to other cities.</p>
   <div class="perks"><span class="perk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg><b>Cash on Delivery</b></span><span class="perk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg><span id="freeTag">Free delivery in Rawalpindi</span></span><span class="perk"><svg width="18" height="18"><use href="#wa"/></svg><a id="heroWa" href="#" style="text-decoration:none">Ask on WhatsApp</a></span></div>
 </div></section>
 
@@ -339,11 +385,13 @@ form.co .pay{display:grid;gap:8px}
   <div class="sdots" id="sdots"></div>
 </section>
 
+<div class="ticker" aria-label="Why shop with us"><div class="tk"><span>Handpicked fashion jewellery</span><i aria-hidden="true">✦</i><span>Cash on delivery</span><i aria-hidden="true">✦</i><span>Free delivery in <span class="cityname">Rawalpindi</span></span><i aria-hidden="true">✦</i><span>TCS delivery to other cities</span><i aria-hidden="true">✦</i><span>Easypaisa accepted</span><i aria-hidden="true">✦</i><span>Order on WhatsApp</span><i aria-hidden="true">✦</i><span>Gift-ready pieces</span><i aria-hidden="true">✦</i></div><div class="tk" aria-hidden="true"><span>Handpicked fashion jewellery</span><i aria-hidden="true">✦</i><span>Cash on delivery</span><i aria-hidden="true">✦</i><span>Free delivery in <span class="cityname">Rawalpindi</span></span><i aria-hidden="true">✦</i><span>TCS delivery to other cities</span><i aria-hidden="true">✦</i><span>Easypaisa accepted</span><i aria-hidden="true">✦</i><span>Order on WhatsApp</span><i aria-hidden="true">✦</i><span>Gift-ready pieces</span><i aria-hidden="true">✦</i></div></div>
+
 <div class="wrap" style="margin-top:clamp(28px,4vw,48px)"><div class="trust">
   <div class="glass reveal"><svg width="26" height="26"><use href="#bag"/></svg><div><b>Add to cart</b>Order several pieces at once</div></div>
   <div class="glass reveal"><svg width="26" height="26"><use href="#wa"/></svg><div><b>WhatsApp checkout</b>Your order arrives as one message</div></div>
   <div class="glass reveal"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg><div><b>Cash or Easypaisa</b>Pay on delivery or in advance</div></div>
-  <div class="glass reveal"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg><div><b>From our home</b>Packed with care for you</div></div>
+  <div class="glass reveal"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg><div><b>TCS delivery</b>Free in <span class="cityname">Rawalpindi</span>, TCS to other cities</div></div>
 </div></div>
 
 <section class="sec" id="new" hidden><div class="wrap">
@@ -394,23 +442,32 @@ form.co .pay{display:grid;gap:8px}
 
 <section class="sec" id="about"><div class="wrap"><div class="about glass reveal">
   <div class="ab-l"><div class="orn" style="max-width:220px;margin:0 0 6px"><svg class="lotus" width="34" height="22"><use href="#lotus"/></svg></div><span class="eyebrow">About us</span><h2>Mustafa Collection</h2>
-    <p>We are a home-based online jewellery business from <span class="cityname">Rawalpindi</span>. We handpick fashion jewellery (necklaces, pendants, earrings, bangles, rings and gift boxes) and deliver it to your door.</p>
-    <p>No shop, no queues: browse here, order in a few taps, and talk to us directly on WhatsApp whenever you have a question.</p>
+    <p>Mustafa Collection brings you handpicked fashion jewellery from <span class="cityname">Rawalpindi</span>: necklaces, pendants, earrings, bangles, rings and gift boxes.</p>
+    <p><b style="color:var(--gold2)">Order on WhatsApp:</b> browse here, send your cart to us in one tap, and we confirm everything with you in the chat.</p>
     <a class="btn ink" href="#shop" style="width:max-content;margin-top:6px">Explore the collection</a></div>
   <div class="ab-r">
     <div class="vp"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/></svg><div><b>Handpicked designs</b><span>Every piece is chosen for everyday wear, parties and gifting.</span></div></div>
     <div class="vp"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg><div><b>Pay your way</b><span>Cash on delivery, or Easypaisa in advance.</span></div></div>
-    <div class="vp"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg><div><b>Delivered to your door</b><span>Free in <span class="cityname">Rawalpindi</span>, and we deliver to other cities too.</span></div></div>
+    <div class="vp"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg><div><b>Delivered to your door</b><span>Free in <span class="cityname">Rawalpindi</span>. Other cities by TCS courier.</span></div></div>
     <div class="vp"><svg width="26" height="26"><use href="#wa"/></svg><div><b>Real people on WhatsApp</b><span>Ask for more pictures, a video or advice before you buy.</span></div></div>
   </div>
 </div></div></section>
 
 <section class="sec" id="contact"><div class="wrap"><div class="cbox glass">
-  <div><div class="orn" style="max-width:220px;margin:0 0 6px"><svg class="lotus" width="34" height="22"><use href="#lotus"/></svg></div><h2>Contact us</h2><p style="color:var(--muted)">We are a home-based online business, so there is no shop to visit. Message or call us any time and we will reply as soon as we can.</p><div class="socials" id="socials" hidden></div></div>
+  <div><div class="orn" style="max-width:220px;margin:0 0 6px"><svg class="lotus" width="34" height="22"><use href="#lotus"/></svg></div><h2>Contact us</h2><p style="color:var(--muted)">Order on WhatsApp: send us a message or call any time and we will reply as soon as we can.</p><div class="socials" id="socials" hidden></div></div>
   <div class="rows" id="rows"></div>
 </div></div></section>
 
-<footer><div class="brand" style="justify-content:center"><svg class="lotus" width="36" height="36"><use href="#lotus"/></svg><span>Mustafa <i>|</i> Collection</span></div><div class="fsoc" id="fsoc"></div>© <span id="yr"></span> <span class="shopname">Mustafa Collection</span> · <a href="admin.html">Owner login</a></footer>
+<footer><div class="wrap">
+  <div class="fgrid">
+    <div class="fbrand"><div class="brand"><svg class="lotus" width="40" height="40"><use href="#lotus"/></svg><span>Mustafa <i>|</i> Collection</span></div>
+      <p class="ftag">Your Style. Our Jewellery.</p><p>Handpicked fashion jewellery from <span class="cityname">Rawalpindi</span>, delivered to your door.</p><div class="fsoc" id="fsoc"></div></div>
+    <div><h4>Shop</h4><ul id="fcats"></ul></div>
+    <div><h4>Help</h4><ul><li><a href="#how">How to order</a></li><li><a href="#" id="fTrack">Track your order</a></li><li><a href="#care">Jewellery care</a></li><li><a href="#faq">Questions</a></li><li><a href="#about">About us</a></li></ul></div>
+    <div><h4>Contact</h4><ul id="fcontact"></ul></div>
+  </div>
+  <div class="fbar"><span>© <span id="yr"></span> <span class="shopname">Mustafa Collection</span>. All rights reserved.</span><a href="admin.html">Owner login</a></div>
+</div></footer>
 <button class="totop" id="totop" aria-label="Back to top" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14l6-6 6 6"/></svg></button>
 <a class="fab" id="fab" href="#" aria-label="Chat on WhatsApp"><svg width="30" height="30"><use href="#wa"/></svg></a>
 
@@ -453,18 +510,20 @@ function applyUI(){
   const SOC=[['ig','Instagram',C.INSTAGRAM],['fb','Facebook',C.FACEBOOK],['tt','TikTok',C.TIKTOK]].filter(s=>typeof s[2]==='string'&&s[2].startsWith('https://'));
   $('socials').hidden=!SOC.length;
   $('socials').innerHTML=SOC.map(([k,n,u])=>`<a class="soc ${k}" href="${esc(u)}" target="_blank" rel="noopener"><svg width="20" height="20"><use href="#${k}"/></svg>${n}</a>`).join('');
+  $('fcats').innerHTML=C.CATEGORIES.map(c=>`<li><a href="#shop" data-fc="${esc(c)}">${esc(c)}</a></li>`).join('');
+  $('fcontact').innerHTML=[...(C.WHATSAPP_NUMBERS||[]).map(n=>`<li><a href="${esc(MC.wa('Hi Mustafa Collection',n))}" target="_blank" rel="noopener">WhatsApp ${esc(n)}</a></li>`),C.EMAIL?`<li><a href="mailto:${esc(C.EMAIL)}">${esc(C.EMAIL)}</a></li>`:'',C.EASYPAISA?`<li>Easypaisa ${esc(C.EASYPAISA)}</li>`:''].join('');
   $('fsoc').innerHTML=SOC.map(([k,n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener" aria-label="${n}"><svg width="20" height="20"><use href="#${k}"/></svg></a>`).join('');
   const feeTxt=C.DELIVERY_FEE_OTHER==null?'Delivery charges for other cities are confirmed with you on WhatsApp.':'Delivery to other cities costs '+money(C.DELIVERY_FEE_OTHER)+'.';
   const FAQ=[
    ['How do I place an order?','Add the pieces you like to the cart, fill in your name, phone, city and address, and place the order. You get an order number, and you can send the order to us on WhatsApp in one tap.'],
    ['How do I track my order?','Tap “Track order” at the top and enter your order number and phone number. You will see whether it is confirmed, dispatched or delivered.'],
-   ['Do you deliver outside '+C.FREE_CITY+'?','Yes. Delivery is free in '+C.FREE_CITY+'. '+feeTxt],
+   ['Do you deliver outside '+C.FREE_CITY+'?','Yes. Delivery is free in '+C.FREE_CITY+'. Orders for other cities are sent by '+(C.COURIER||'TCS')+' courier. '+feeTxt],
    ['How can I pay?','Cash on delivery, or in advance by Easypaisa to '+C.EASYPAISA+(C.EASYPAISA_TITLE?' ('+C.EASYPAISA_TITLE+')':'')+'. For Easypaisa, add the transaction ID or upload the payment screenshot at checkout and we will verify it.'],
    ...(C.POLICY?[['What is your exchange policy?',C.POLICY]]:[]),
    ['How do I look after my jewellery?','Keep it away from water and perfume, store each piece in its own pouch, and wipe it with a soft dry cloth after wearing. See “Keep it shining” above.'],
    ['Can I see more pictures or a video?','Of course. Tap “Ask” on any piece and we will send you more pictures or a video on WhatsApp.'],
    ['Can I install the shop as an app?','Yes. On Android, tap “Install app” at the top (or Chrome menu ⋮ → Add to Home screen). On iPhone, open the site in Safari, tap Share, then “Add to Home Screen”.'],
-   ['Do you have a shop I can visit?','We are a home-based online business, so there is no shop to visit. Everything is ordered online and delivered to your door.']];
+   ['How do I order on WhatsApp?','Add pieces to your cart and tap “Order on WhatsApp”. Your list opens in WhatsApp with names, prices and links. Just press send and we confirm your order in the chat.']];
   const open=[...$('faqList').querySelectorAll('details')].map(d=>d.open);
   $('faqList').innerHTML=FAQ.map(([q2,a2],i)=>`<details class="glass reveal${$('faqList').dataset.d?' in':''}" ${open[i]?'open':''}><summary>${esc(q2)}</summary><p>${esc(a2)}</p></details>`).join('');
   $('faqList').dataset.d=1;
@@ -626,7 +685,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('drawer').classLi
 function waMessage(o){
   const lines=o.items.map((l,i)=>`${i+1}. ${l.name} × ${l.qty} — ${l.price==null?'price on request':money(l.price*l.qty)}`);
   const other=o.delivery_fee!==0;
-  const dl=!other?'Free ('+C.FREE_CITY+')':(o.delivery_fee==null?'To be confirmed':money(o.delivery_fee));
+  const dl=!other?'Free ('+C.FREE_CITY+')':(C.COURIER||'TCS')+', '+(o.delivery_fee==null?'charges to be confirmed':money(o.delivery_fee));
   return [`*New order: ${C.SHOP_NAME}*`,`Order no: ${o.order_no}`,'',...lines,'',`Subtotal: ${money(o.subtotal)}${o.has_unpriced?' + items priced on request':''}`,`Delivery: ${dl}`,
     `*Total: ${money(o.total)}${o.has_unpriced||o.delivery_fee==null?' + to be confirmed':''}*`,
     `Payment: ${o.pay==='easypaisa'?'Easypaisa advance to '+C.EASYPAISA+(o.txn?' (Txn ID: '+o.txn+')':'')+(o.proof?' · screenshot uploaded':''):'Cash on Delivery'}`,'',
@@ -635,7 +694,7 @@ function waMessage(o){
 function cartMessage(t){
   const lines=cart.map((l,i)=>{const it=live(l);const p=it?now(it):l.price;const nm=it?it.name:l.name;
     const link=location.href.split('#')[0]+'#p-'+l.id;return `${i+1}. ${nm} × ${l.qty} — ${p==null?'price on request':money(p*l.qty)}\n   ${link}`});
-  return [`*Order from ${C.SHOP_NAME} website*`,'',...lines,'',`*Subtotal: ${money(t.sub)}${t.unpriced?' + items priced on request':''}*`,'Delivery: free in '+C.FREE_CITY+', charges for other cities','','Please confirm my order. My name, city and address:'].join('\n')}
+  return [`*Order from ${C.SHOP_NAME} website*`,'',...lines,'',`*Subtotal: ${money(t.sub)}${t.unpriced?' + items priced on request':''}*`,'Delivery: free in '+C.FREE_CITY+'; other cities by '+(C.COURIER||'TCS')+' (charges apply)','','Please confirm my order. My name, city and address:'].join('\n')}
 function drawCart(){
   const B=$('dBody'),F=$('dFoot');
   if(step==='done'){ $('dTitle').textContent='Order placed';const o=lastOrder;
@@ -649,7 +708,7 @@ function drawCart(){
     B.innerHTML=cart.map((l,i)=>{const it=live(l);const p=it?now(it):l.price;const nm=it?it.name:l.name;
       let warn='';if(loaded&&!it)warn='No longer available: please remove';else if(it&&!it.in_stock)warn='Sold out: please remove';else if(it&&it.stock!=null&&l.qty>it.stock)warn='Only '+it.stock+' available';
       return `<div class="ci"><div class="th">${lineImg(l)}</div><div><h4>${esc(nm)}</h4><div class="m">${esc(p==null?'Price on request':money(p))}</div>${warn?`<div class="warn">${esc(warn)}</div>`:''}<button class="rm" data-rm="${i}">Remove</button></div><div class="qty"><button data-d="${i}" data-v="-1" aria-label="Less">−</button><span>${l.qty}</span><button data-d="${i}" data-v="1" aria-label="More">+</button></div></div>`}).join('');
-    F.innerHTML=`<div class="tot"><span>Subtotal</span><b>${money(t.sub)}${t.unpriced?' +':''}</b></div>${t.unpriced?`<div class="tot nt">${t.unpriced} item${t.unpriced>1?'s':''} with price on request: we confirm the price on WhatsApp.</div>`:''}<div class="tot nt">Delivery: free in ${esc(C.FREE_CITY)}, charges apply for other cities.</div><a class="btn wa" id="waCart" href="${esc(MC.wa(cartMessage(t)))}" target="_blank" rel="noopener"><svg width="20" height="20"><use href="#wa"/></svg>Order on WhatsApp</a><button class="btn ink" id="toCo">Checkout with address</button><p class="tot nt" style="margin:0;text-align:center">“Order on WhatsApp” sends your cart straight to us. We ask your address in the chat.</p>`;
+    F.innerHTML=`<div class="tot"><span>Subtotal</span><b>${money(t.sub)}${t.unpriced?' +':''}</b></div>${t.unpriced?`<div class="tot nt">${t.unpriced} item${t.unpriced>1?'s':''} with price on request: we confirm the price on WhatsApp.</div>`:''}<div class="tot nt">Delivery: free in ${esc(C.FREE_CITY)}. Other cities by ${esc(C.COURIER||"TCS")}, charges apply.</div><a class="btn wa" id="waCart" href="${esc(MC.wa(cartMessage(t)))}" target="_blank" rel="noopener"><svg width="20" height="20"><use href="#wa"/></svg>Order on WhatsApp</a><button class="btn ink" id="toCo">Checkout with address</button><p class="tot nt" style="margin:0;text-align:center">“Order on WhatsApp” sends your cart straight to us. We ask your address in the chat.</p>`;
     for(const b of B.querySelectorAll('[data-d]'))b.onclick=()=>{const l=cart[+b.dataset.d];const it=live(l);const mx=it?maxQty(it):20;l.qty=Math.max(0,Math.min(mx,l.qty+ +b.dataset.v));if(!l.qty)cart.splice(+b.dataset.d,1);saveCart();drawCart()};
     for(const b of B.querySelectorAll('[data-rm]'))b.onclick=()=>{cart.splice(+b.dataset.rm,1);saveCart();drawCart()};
     $('toCo').onclick=()=>{const bad=cart.find(l=>{const it=live(l);return loaded&&(!it||!it.in_stock||(it.stock!=null&&l.qty>it.stock))});if(bad){toast('Please fix the items marked in red first');return}step='checkout';drawCart();B.scrollTop=0};return}
@@ -659,7 +718,7 @@ function drawCart(){
   B.innerHTML=`<form class="co" id="co" novalidate>
     <label class="f">Full name<input id="fName" autocomplete="name" value="${esc(form.name)}" required></label>
     <label class="f">Phone / WhatsApp number<input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="03xx xxxxxxx" value="${esc(form.phone)}" required></label>
-    <label class="f">City<select id="fCity"><option ${!other?'selected':''}>${esc(C.FREE_CITY)}</option><option value="__other" ${other?'selected':''}>Other city</option></select></label>
+    <label class="f">City<select id="fCity"><option ${!other?'selected':''}>${esc(C.FREE_CITY)}</option><option value="__other" ${other?'selected':''}>Other city (${esc(C.COURIER||"TCS")} delivery)</option></select></label>
     <label class="f" ${other?'':'hidden'}>Which city?<input id="fOther" autocomplete="address-level2" value="${esc(form.other)}"></label>
     <label class="f">Full address<textarea id="fAddr" autocomplete="street-address" placeholder="House, street, area, landmark" required>${esc(form.address)}</textarea></label>
     <label class="f">Note <span style="font-weight:400;color:var(--muted)">(optional)</span><input id="fNote" maxlength="300" placeholder="Colour, gift wrap, delivery time…" value="${esc(form.note)}"></label>
@@ -670,7 +729,7 @@ function drawCart(){
     </div>
     <p class="ferr" id="ferr"></p>
   </form>`;
-  const dl=!other?'Free':(C.DELIVERY_FEE_OTHER==null?'Confirmed on WhatsApp':money(C.DELIVERY_FEE_OTHER));
+  const dl=!other?'Free':(C.COURIER||'TCS')+': '+(C.DELIVERY_FEE_OTHER==null?'confirmed on WhatsApp':money(C.DELIVERY_FEE_OTHER));
   const total=t.sub+(other&&C.DELIVERY_FEE_OTHER!=null?C.DELIVERY_FEE_OTHER:0);
   F.innerHTML=`<div class="tot"><span>Subtotal</span><span>${money(t.sub)}${t.unpriced?' +':''}</span></div><div class="tot"><span>Delivery</span><span id="dlv">${esc(dl)}</span></div><div class="tot big"><span>Total</span><span>${money(total)}${t.unpriced||(other&&C.DELIVERY_FEE_OTHER==null)?' +':''}</span></div><button class="btn ink" id="place">Place order</button><button class="btn" id="back">Back to cart</button>`;
   const sync=()=>{form.name=$('fName').value;form.phone=$('fPhone').value;form.city=$('fCity').value==='__other'?'__other':C.FREE_CITY;form.other=$('fOther').value;form.address=$('fAddr').value;form.note=$('fNote').value;form.pay=(B.querySelector('input[name=pay]:checked')||{}).value||'cod';if($('fTxn'))form.txn=$('fTxn').value};
@@ -749,6 +808,8 @@ function spy(){const y=hdr.offsetHeight+30;let id='top';
 let spyT=0;addEventListener('scroll',()=>{if(!spyT)spyT=requestAnimationFrame(()=>{spyT=0;spy()})},{passive:true});
 sb.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();const el=document.getElementById(a.dataset.s);if(!el)return;
   if(a.dataset.s==='top')scrollTo({top:0,behavior:reduce?'auto':'smooth'});else el.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})});
+$('fcats').addEventListener('click',e=>{const a=e.target.closest('a[data-fc]');if(!a)return;e.preventDefault();cat=a.dataset.fc;drawChips();draw();document.getElementById('shop').scrollIntoView({behavior:reduce?'auto':'smooth'})});
+$('fTrack').onclick=e=>{e.preventDefault();openTrack()};
 $('totop').onclick=()=>scrollTo({top:0,behavior:reduce?'auto':'smooth'});
 
 /* ---------- toast ---------- */
@@ -758,9 +819,12 @@ let tt;function toast(m){document.querySelectorAll('.toast').forEach(x=>x.remove
 loadCart();badge();savedBadge();drawChips();$('vGrid').setAttribute('aria-pressed',view==='grid');$('vFeed').setAttribute('aria-pressed',view==='feed');
 if(location.hash==='#track')setTimeout(()=>openTrack(),0);
 const timer=setTimeout(()=>{if(!loaded)$('list').innerHTML='<div class="state glass"><h3>Still loading…</h3><p>Please check your internet connection.</p></div>'},10000);
-MC.list().then(r=>{clearTimeout(timer);items=r||[];loaded=true;drawChips();draw();drawArrivals();drawShowcase();drawRecent();savedBadge();spy();
+/* instant start: show the last saved list straight away, then refresh from the database */
+const PCK='mc_cache_products';
+if(MC.live){try{const c=JSON.parse(localStorage.getItem(PCK)||'null');if(Array.isArray(c)&&c.length){items=c;loaded=true;drawChips();draw();drawArrivals();drawShowcase();drawRecent();savedBadge()}}catch(e){}}
+MC.list().then(r=>{clearTimeout(timer);items=r||[];loaded=true;if(MC.live)try{localStorage.setItem(PCK,JSON.stringify(items))}catch(e){}drawChips();draw();drawArrivals();drawShowcase();drawRecent();savedBadge();spy();
   const m=location.hash.match(/^#p-(.+)$/);if(m){const it=items.find(x=>String(x.id)===decodeURIComponent(m[1]));if(it)openItem(it)}
-}).catch(()=>{clearTimeout(timer);$('list').innerHTML='<div class="state glass"><h3>Could not load the jewellery</h3><p>Please refresh the page, or message us on WhatsApp.</p></div>'});
+}).catch(()=>{clearTimeout(timer);if(items.length){toast('Showing saved pieces. Check your internet for the latest.');return}$('list').innerHTML='<div class="state glass"><h3>Could not load the jewellery</h3><p>Please refresh the page, or message us on WhatsApp.</p></div>'});
 }
 </script>
 </body>
