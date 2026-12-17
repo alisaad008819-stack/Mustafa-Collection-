@@ -14,6 +14,7 @@
   function lsSet(k, a) { if (k in mem) { mem[k] = a.slice(); return; } try { localStorage.setItem(k, JSON.stringify(a)); } catch (e) { mem[k] = a.slice(); } }
   const PK = "mc_demo_products", OK = "mc_demo_orders";
   if (!live && Array.isArray(window.MC_SEED) && !lsGet(PK).length) lsSet(PK, window.MC_SEED); // preview-only sample items
+  if (!live && Array.isArray(window.MC_SEED_ORDERS) && !lsGet(OK).length) lsSet(OK, window.MC_SEED_ORDERS); // preview-only sample orders
 
   // ---------- helpers ----------
   async function compress(file, max, q) {

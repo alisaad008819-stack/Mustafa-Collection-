@@ -1,0 +1,16 @@
+{
+  "id": "./owner.html",
+  "name": "MC Owner · Mustafa Collection",
+  "short_name": "MC Owner",
+  "description": "Upload items, manage orders and see sales for Mustafa Collection.",
+  "start_url": "./owner.html",
+  "scope": "./owner.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0a09",
+  "theme_color": "#0b0a09",
+  "icons": [
+    { "src": "owner-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "owner-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

@@ -86,6 +86,22 @@ It takes about 20 minutes, once.
 - Leave the price empty to show "Price on request".
 - Photos are resized automatically, so they load fast on mobile data.
 
+## Owner app on your phone (MC Owner)
+
+Open `https://<your-site>/owner.html` on your phone and sign in with the owner email and password.
+
+- **Android (Chrome):** tap ⋮ then **Install app** (or **Add to Home screen**).
+- **iPhone (Safari):** tap Share then **Add to Home Screen**.
+
+It appears as **MC Owner** with its own icon. From there you can:
+- post a new item with the camera in a few taps (up to 4 photos),
+- see today's and this month's sales, a 7-day chart and best sellers,
+- see stock alerts and add stock with one tap,
+- confirm, dispatch, deliver or cancel orders and check Easypaisa screenshots,
+- message customers on WhatsApp with ready-made texts.
+
+Shop settings (numbers, links, announcement, policy) are still in the full dashboard, `admin.html`.
+
 ## Updating from an older version
 
 If your database was set up with an earlier version of this website, run the new `setup.sql` once more in the Supabase SQL Editor. It is safe to run again: it only adds the new columns (product details, announcement bar, exchange policy) and keeps all your products, orders and settings.

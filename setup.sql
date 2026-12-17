@@ -241,6 +241,15 @@ grant execute on function public.place_order(text,text,text,text,text,jsonb,text
 grant execute on function public.track_order(text,text) to anon, authenticated;
 grant execute on function public.set_order_status(uuid,text) to authenticated;
 
+-- table access for the website (RLS above still decides who may do what)
+grant usage on schema public to anon, authenticated;
+grant select on public.products to anon, authenticated;
+grant insert, update, delete on public.products to authenticated;
+grant select on public.settings to anon, authenticated;
+grant update on public.settings to authenticated;
+grant select, update, delete on public.orders to authenticated;
+grant execute on function public.is_owner() to anon, authenticated;
+
 -- ---------------------------------------------------------------------
 -- 3) STORAGE: product photos (public) and payment screenshots (private)
 -- ---------------------------------------------------------------------
