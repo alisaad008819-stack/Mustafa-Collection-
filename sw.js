@@ -1,7 +1,7 @@
 // Mustafa Collection — offline support. Pages and files load fresh when online,
 // and from the saved copy when offline. Data from Supabase is never cached.
 const CACHE = "mc-v13";
-const SHELL = ["./", "index.html", "styles.css", "config.js", "data.js", "hero.jpg", "icon-192.png", "icon-512.png", "manifest.json"];
+const SHELL = ["./", "index.html", "styles.css", "config.js", "data.js", "hero.jpg", "icon-192.png", "icon-512.png", "manifestm.json"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {
