@@ -224,4 +224,273 @@ details.more summary::-webkit-details-marker{display:none}
       <button id="logout"><svg width="22" height="22"><use href="#i-ref"/></svg>Sign out</button>
     </div>
     <div class="card" style="margin-top:18px"><h3>Install on iPhone</h3><p class="muted" style="margin:0">Open this page in Safari, tap the Share button, then “Add to Home Screen”.</p></div>
-    <div class="card"><h3>Insta
+    <div class="card"><h3>Install on Android</h3><p class="muted" style="margin:0">Open in Chrome, tap ⋮ (top right), then “Install app” or “Add to Home screen”.</p></div>
+  </section>
+</main>
+
+<nav class="nav" aria-label="Main"><div class="app">
+  <button data-v="home" aria-current="true"><svg width="24" height="24"><use href="#i-home"/></svg>Home</button>
+  <button data-v="orders"><svg width="24" height="24"><use href="#i-ord"/></svg>Orders<span class="badge" id="nb" hidden>0</span></button>
+  <button data-v="add" aria-label="Add item"><span class="add"><svg width="28" height="28"><use href="#i-plus"/></svg></span></button>
+  <button data-v="items"><svg width="24" height="24"><use href="#i-items"/></svg>Items</button>
+  <button data-v="more"><svg width="24" height="24"><use href="#i-more"/></svg>More</button>
+</div></nav>
+</div>
+
+<!-- ADD / EDIT ITEM -->
+<dialog class="sheet" id="ed">
+  <div class="sh-top"><button class="ib" id="edX" aria-label="Close">✕</button><h2 id="edT">New item</h2><button class="mini" id="edDel" hidden style="color:#ff8fa3;border-color:rgba(255,143,163,.45)">Delete</button></div>
+  <div class="sh-body">
+    <div class="shots" id="shots"></div>
+    <div class="pick" id="pick">
+      <label><svg width="28" height="28"><use href="#i-cam"/></svg>Take photo<input type="file" accept="image/*" capture="environment" id="pcam"></label>
+      <label><svg width="28" height="28"><use href="#i-img"/></svg>From gallery<input type="file" accept="image/*" multiple id="pgal"></label>
+    </div>
+    <p class="muted" style="font-size:13px;margin:4px 0 0">Up to 4 photos. Tap a photo to make it the cover.</p>
+    <label class="f">Item name<input id="nm" maxlength="80" placeholder="e.g. Kundan necklace set" autocomplete="off"></label>
+    <div class="f">Category<div class="catchips" id="cats"></div></div>
+    <div class="two">
+      <label class="f">Price (Rs)<input id="pr" type="number" inputmode="numeric" min="0" step="1" placeholder="Empty = on request"></label>
+      <label class="f">Sale price<input id="sp" type="number" inputmode="numeric" min="0" step="1" placeholder="Optional"></label>
+    </div>
+    <div class="f">Stock <span class="hint">empty = not counted</span>
+      <div class="stepper"><button type="button" id="stm">−</button><input id="st" type="number" inputmode="numeric" min="0" step="1" placeholder="—"><button type="button" id="stp">+</button></div></div>
+    <div class="tgl"><span><b>In stock</b><br><span class="muted" style="font-size:13px">Customers can order it</span></span><input type="checkbox" id="ins" checked></div>
+    <div class="tgl"><span><b>Showcase</b><br><span class="muted" style="font-size:13px">Big slider at the top of the shop</span></span><input type="checkbox" id="fe"></div>
+    <details class="more" id="moreD"><summary>More details (optional) ▾</summary>
+      <label class="f">Description<textarea id="ds" maxlength="600" rows="3" placeholder="Colour, style, occasion…"></textarea></label>
+      <label class="f">Material<input id="mat" maxlength="120" placeholder="Gold-plated, Kundan stones"></label>
+      <label class="f">Size / length<input id="sz" maxlength="120" placeholder="Necklace 16 in, adjustable"></label>
+      <label class="f">In the set<input id="inc" maxlength="160" placeholder="Necklace, earrings, tikka"></label>
+    </details>
+    <p class="err" id="eerr"></p>
+  </div>
+  <div class="sh-foot"><button class="btn ink" id="edSave">Post item</button></div>
+</dialog>
+
+<!-- ORDER -->
+<dialog class="sheet" id="od">
+  <div class="sh-top"><button class="ib" id="odX" aria-label="Close">✕</button><h2 id="odT">Order</h2></div>
+  <div class="sh-body" id="odB"></div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const C=MC.config,esc=MC.esc,money=v=>MC.money(Math.round(v||0));
+let items=[],orders=[],view='home',ofilt='new',icat='All',ilow=false;
+const SL={new:'New',confirmed:'Confirmed',dispatched:'Dispatched',delivered:'Delivered',cancelled:'Cancelled'};
+const PL={pending:'Payment to verify',verified:'Paid',rejected:'Payment rejected',na:''};
+const errMsg=e=>{const m=(e&&e.message)?e.message:'Something went wrong. Please try again.';const d=e&&e.detail;return d&&d!==m?m+' ['+d+']':m};
+let tt;function toast(m,bad){const t=$('toast');t.textContent=m;t.className='toast on'+(bad?' bad':'');clearTimeout(tt);tt=setTimeout(()=>t.className='toast'+(bad?' bad':''),3200)}
+const img=u=>MC.safeImg(u);
+const dayKey=d=>{const x=new Date(d);return x.getFullYear()+'-'+(x.getMonth()+1)+'-'+x.getDate()};
+const live=o=>o.status!=='cancelled';
+function ago(s){const m=Math.round((Date.now()-new Date(s))/60000);if(m<1)return'just now';if(m<60)return m+' min ago';const h=Math.round(m/60);if(h<24)return h+' h ago';const d=Math.round(h/24);return d===1?'yesterday':d+' days ago'}
+const lowOf=p=>!p.in_stock||(p.stock!=null&&p.stock<=2);
+
+/* ---------- boot / login ---------- */
+async function boot(){
+  $('demo').hidden=MC.live;
+  try{MC.applySettings(await MC.getSettings())}catch(e){}
+  const s=await MC.auth.session();
+  if(!s){$('login').hidden=false;$('appShell').hidden=true;return}
+  $('login').hidden=true;$('appShell').hidden=false;
+  await load();
+}
+$('lform').onsubmit=async e=>{e.preventDefault();$('lerr').textContent='';$('lbtn').classList.add('load');
+  try{await MC.auth.signIn($('lem').value.trim(),$('lpw').value);await boot()}catch(x){$('lerr').textContent=x.message||'Could not sign in.'}finally{$('lbtn').classList.remove('load')}};
+$('logout').onclick=async()=>{await MC.auth.signOut();location.reload()};
+
+async function load(quiet){
+  $('refresh').classList.add('spin');
+  try{[items,orders]=await Promise.all([MC.list(),MC.listOrders()]);orders=orders||[];render()}
+  catch(e){if(!quiet)toast(errMsg(e),true)}
+  finally{$('refresh').classList.remove('spin')}
+}
+$('refresh').onclick=()=>load();
+setInterval(()=>{if(!document.hidden&&!$('appShell').hidden)load(true)},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('appShell').hidden)load(true)});
+
+/* ---------- navigation ---------- */
+const TITLES={home:'Owner',orders:'Orders',items:'Items',more:'More'};
+function go(v){if(v==='add'){openEditor(null);return}
+  view=v;for(const s of ['home','orders','items','more'])$('v-'+s).hidden=s!==v;
+  for(const b of document.querySelectorAll('.nav button[data-v]'))b.setAttribute('aria-current',b.dataset.v===v);
+  $('vtitle').textContent=TITLES[v];scrollTo(0,0);render()}
+for(const b of document.querySelectorAll('.nav button[data-v]'))b.onclick=()=>go(b.dataset.v);
+$('k-newb').onclick=()=>{ofilt='new';go('orders')};
+$('k-payb').onclick=()=>{ofilt='pay';go('orders')};
+$('toItemsLow').onclick=()=>{ilow=true;icat='All';go('items')};
+
+function render(){
+  const nNew=orders.filter(o=>o.status==='new').length;
+  $('nb').textContent=nNew;$('nb').hidden=!nNew;
+  if(view==='home')renderHome();else if(view==='orders')renderOrders();else if(view==='items')renderItems();
+}
+
+/* ---------- home: sales, alerts, best sellers ---------- */
+function renderHome(){
+  const now=new Date();
+  $('today').textContent=now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+  const L=orders.filter(live);
+  const tk=dayKey(now);
+  const sum=a=>a.reduce((s,o)=>s+(Number(o.total)||0),0);
+  const todayO=L.filter(o=>dayKey(o.created_at)===tk);
+  const monthO=L.filter(o=>{const d=new Date(o.created_at);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()});
+  $('k-today').textContent=money(sum(todayO));
+  $('k-month').textContent=money(sum(monthO));
+  const nNew=orders.filter(o=>o.status==='new').length,nPay=orders.filter(o=>o.payment_status==='pending'&&live(o)).length;
+  $('k-new').textContent=nNew;$('k-pay').textContent=nPay;
+  $('k-newb').classList.toggle('alert',nNew>0);$('k-payb').classList.toggle('alert',nPay>0);
+  // last 7 days
+  const days=[...Array(7)].map((_,i)=>{const d=new Date(now);d.setDate(d.getDate()-6+i);return d});
+  const vals=days.map(d=>sum(L.filter(o=>dayKey(o.created_at)===dayKey(d))));
+  const mx=Math.max(...vals,1);
+  $('k-week').textContent=money(vals.reduce((a,b)=>a+b,0));
+  const short=v=>v>=1000?(Math.round(v/100)/10)+'k':String(Math.round(v));
+  $('chart').innerHTML=days.map((d,i)=>`<div class="bar7${i===6?' today':''}"><span class="v">${vals[i]?esc(short(vals[i])):''}</span><div class="col" style="height:${Math.max(2,Math.round(vals[i]/mx*100))}%"></div><span>${i===6?'Today':d.toLocaleDateString('en-GB',{weekday:'short'})}</span></div>`).join('');
+  // stock alerts
+  const low=items.filter(lowOf).sort((a,b)=>(a.in_stock-b.in_stock)||((a.stock??99)-(b.stock??99)));
+  $('alerts').innerHTML=low.length?low.slice(0,5).map(p=>{const u=img(p.images[0]);const out=!p.in_stock||p.stock===0;
+    return `<div class="row">${u?`<img src="${esc(u)}" alt="" loading="lazy">`:'<div class="ph"></div>'}<div class="t"><b>${esc(p.name)}</b><span class="tag ${out?'out':'low'}">${out?'Sold out':'Only '+p.stock+' left'}</span></div><button class="mini" data-restock="${esc(p.id)}">+5 stock</button></div>`}).join('')
+    :'<div class="empty">All good. Nothing is running out. ✨</div>';
+  for(const b of $('alerts').querySelectorAll('[data-restock]'))b.onclick=()=>restock(b.dataset.restock,5,b);
+  // best sellers this month
+  const agg={};for(const o of monthO)for(const it of (o.items||[])){const k=it.id||it.name;agg[k]=agg[k]||{name:it.name,image:it.image,qty:0,rev:0};agg[k].qty+=Number(it.qty)||0;agg[k].rev+=(Number(it.price)||0)*(Number(it.qty)||0)}
+  const top=Object.values(agg).sort((a,b)=>b.qty-a.qty||b.rev-a.rev).slice(0,5);
+  $('top').innerHTML=top.length?top.map((t,i)=>{const u=img(t.image);return `<div class="row">${u?`<img src="${esc(u)}" alt="" loading="lazy">`:'<div class="ph"></div>'}<div class="t"><b>${i+1}. ${esc(t.name)}</b><span>${t.qty} sold</span></div><div class="r">${esc(money(t.rev))}</div></div>`}).join('')
+    :'<div class="empty">No sales yet this month.</div>';
+  const inS=items.filter(p=>p.in_stock).length;
+  $('glance').innerHTML=`<span>Items in shop</span><span>${items.length}</span><span>In stock</span><span>${inS}</span><span>Sold out</span><span>${items.length-inS}</span><span>Orders this month</span><span>${monthO.length}</span><span>Average order</span><span>${monthO.length?esc(money(sum(monthO)/monthO.length)):'–'}</span>`;
+}
+async function restock(id,n,btn){const p=items.find(x=>x.id===id);if(!p)return;btn&&btn.classList.add('load');
+  try{await MC.update(id,{stock:(p.stock||0)+n,in_stock:true});toast(`${p.name}: stock is now ${(p.stock||0)+n}`);await load(true)}catch(e){toast(errMsg(e),true)}finally{btn&&btn.classList.remove('load')}}
+
+/* ---------- orders ---------- */
+function renderOrders(){
+  const n=s=>orders.filter(o=>o.status===s).length,pend=orders.filter(o=>o.payment_status==='pending'&&live(o)).length;
+  const F=[['new','New',n('new')],['pay','To verify',pend],['confirmed','Confirmed',n('confirmed')],['dispatched','Dispatched',n('dispatched')],['delivered','Delivered',n('delivered')],['cancelled','Cancelled',n('cancelled')],['all','All',orders.length]];
+  $('ochips').innerHTML=F.map(([k,l,c])=>`<button class="chip" data-f="${k}" aria-pressed="${k===ofilt}">${l}${c?' · '+c:''}</button>`).join('');
+  for(const b of $('ochips').querySelectorAll('.chip'))b.onclick=()=>{ofilt=b.dataset.f;renderOrders()};
+  const q=$('oq').value.trim().toLowerCase(),qd=q.replace(/\D/g,'');
+  const shown=orders.filter(o=>(ofilt==='all'||(ofilt==='pay'?(o.payment_status==='pending'&&live(o)):o.status===ofilt))&&(!q||o.order_no.toLowerCase().includes(q)||String(o.customer_name).toLowerCase().includes(q)||(qd.length>=4&&String(o.phone).replace(/\D/g,'').includes(qd))));
+  $('olist').innerHTML=shown.length?shown.map(o=>{const qty=(o.items||[]).reduce((a,i)=>a+i.qty,0);
+    return `<button class="ord" data-id="${esc(o.id)}"><div><div class="no">${esc(o.customer_name)}</div><div class="sub">${esc(o.order_no)} · ${esc(ago(o.created_at))}</div></div><div><div class="amt">${esc(money(o.total))}${o.has_unpriced||o.delivery_fee==null?' +':''}</div><div class="sub" style="text-align:right">${esc(o.city)} · ${qty} pc</div></div><div class="pills"><span class="pill s-${esc(o.status)}">${SL[o.status]||esc(o.status)}</span>${o.payment_method==='easypaisa'?`<span class="pill p-${esc(o.payment_status)}">Easypaisa · ${PL[o.payment_status]||''}</span>`:'<span class="pill">Cash on delivery</span>'}</div></button>`}).join('')
+    :`<div class="empty">No ${ofilt==='all'?'':esc((F.find(f=>f[0]===ofilt)||[])[1]||'').toLowerCase()+' '}orders.</div>`;
+  for(const b of $('olist').querySelectorAll('.ord'))b.onclick=()=>openOrder(orders.find(o=>o.id===b.dataset.id));
+}
+$('oq').oninput=renderOrders;
+
+function custMsg(o,kind){const first=String(o.customer_name).split(' ')[0];
+  return {confirmed:`Assalam o Alaikum ${first}! Your ${C.SHOP_NAME} order ${o.order_no} is confirmed. Total: ${money(o.total)}${o.has_unpriced||o.delivery_fee==null?' + delivery/price to be confirmed':''}. We will let you know when it is dispatched. Thank you!`,
+    dispatched:`Assalam o Alaikum ${first}! Your ${C.SHOP_NAME} order ${o.order_no} has been dispatched${o.delivery_fee!==0?' by '+(C.COURIER||'TCS'):''} and is on its way to you.${o.payment_method==='cod'?' Please keep '+money(o.total)+' ready for cash on delivery.':''} Thank you!`,
+    delivered:`Assalam o Alaikum ${first}! Your ${C.SHOP_NAME} order ${o.order_no} has been delivered. We hope you love it! Please share a picture with us 💕`,
+    payment:`Assalam o Alaikum ${first}, we could not verify the Easypaisa payment for order ${o.order_no}. Please send the payment screenshot here.`,
+    hello:`Assalam o Alaikum ${first}, this is ${C.SHOP_NAME} about your order ${o.order_no}.`}[kind]}
+const odlg=$('od');$('odX').onclick=()=>odlg.close();
+async function openOrder(o){if(!o)return;
+  const ep=o.payment_method==='easypaisa',waC=MC.waTo(o.phone);
+  $('odT').textContent=o.order_no;
+  $('odB').innerHTML=`
+  <div class="card"><h3>Status</h3><div class="stat-btns">${['new','confirmed','dispatched','delivered'].map(s=>`<button data-s="${s}" aria-pressed="${o.status===s}">${SL[s]}</button>`).join('')}<button data-s="cancelled" class="cx" aria-pressed="${o.status==='cancelled'}" style="grid-column:1/-1">Cancel order</button></div>
+    <p class="muted" style="font-size:13px;margin:10px 0 0">Confirming takes the pieces out of stock. Cancelling puts them back.</p></div>
+  <div class="card"><h3>Customer</h3><div class="kv"><span>Name</span><span>${esc(o.customer_name)}</span><span>Phone</span><span>${esc(o.phone)}</span><span>City</span><span>${esc(o.city)}</span><span>Address</span><span>${esc(o.address)}</span>${o.note?`<span>Note</span><span>${esc(o.note)}</span>`:''}<span>Placed</span><span>${esc(new Date(o.created_at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))}</span></div>
+    <div class="btnrow"><a class="btn wa small" href="${esc(MC.wa(custMsg(o,'hello'),waC))}" target="_blank" rel="noopener"><svg width="16" height="16"><use href="#i-wa"/></svg>WhatsApp</a><a class="btn small" href="tel:${esc(String(o.phone).replace(/[^\d+]/g,''))}">Call</a><button class="btn small" id="cpy">Copy address</button></div></div>
+  <div class="card"><h3>Items</h3><div class="rows">${(o.items||[]).map(it=>{const u=img(it.image);return `<div class="row">${u?`<img src="${esc(u)}" alt="" loading="lazy">`:'<div class="ph"></div>'}<div class="t"><b>${esc(it.name)}</b><span>× ${esc(it.qty)}</span></div><div class="r">${it.price==null?'On request':esc(money(it.price*it.qty))}</div></div>`}).join('')}</div>
+    <div class="kv" style="margin-top:14px"><span>Subtotal</span><span>${esc(money(o.subtotal))}${o.has_unpriced?' + on request':''}</span><span>Delivery</span><span>${o.delivery_fee===0?'Free':(C.COURIER||'TCS')+' · '+(o.delivery_fee==null?'to confirm':esc(money(o.delivery_fee)))}</span><span><b>Total</b></span><span><b style="color:var(--gold2)">${esc(money(o.total))}${o.has_unpriced||o.delivery_fee==null?' +':''}</b></span></div></div>
+  <div class="card"><h3>Payment</h3>${ep?`<div class="kv"><span>Method</span><span>Easypaisa advance</span><span>Txn ID</span><span>${esc(o.txn_id||'—')}</span><span>Status</span><span><span class="pill p-${esc(o.payment_status)}">${PL[o.payment_status]||''}</span></span></div><div id="pbox">${o.proof_path?'<p class="muted">Loading screenshot…</p>':'<p class="muted">No screenshot uploaded.</p>'}</div>
+    <div class="btnrow"><button class="btn small" data-p="verified" style="border-color:var(--ok);color:var(--ok)">✓ Payment received</button><button class="btn small danger" data-p="rejected">✕ Not received</button></div>`
+    :`<div class="kv"><span>Method</span><span>Cash on delivery</span><span>Collect</span><span>${esc(money(o.total))}${o.has_unpriced||o.delivery_fee==null?' + to confirm':''}</span></div>`}</div>
+  <div class="card"><h3>Send the customer a message</h3><div class="btnrow" style="margin-top:0"><a class="btn small" target="_blank" rel="noopener" href="${esc(MC.wa(custMsg(o,'confirmed'),waC))}">Order confirmed</a><a class="btn small" target="_blank" rel="noopener" href="${esc(MC.wa(custMsg(o,'dispatched'),waC))}">Dispatched</a><a class="btn small" target="_blank" rel="noopener" href="${esc(MC.wa(custMsg(o,'delivered'),waC))}">Delivered</a>${ep?`<a class="btn small" target="_blank" rel="noopener" href="${esc(MC.wa(custMsg(o,'payment'),waC))}">Ask for payment proof</a>`:''}</div></div>
+  <div class="card"><h3>Private note</h3><textarea id="anote" rows="2" maxlength="500" style="width:100%" placeholder="Only you see this (e.g. TCS tracking no.)">${esc(o.admin_note||'')}</textarea><button class="btn small" id="saveNote" style="margin-top:8px">Save note</button></div>`;
+  if(!odlg.open)odlg.showModal();$('odB').scrollTop=0;
+  $('cpy').onclick=async()=>{try{await navigator.clipboard.writeText(`${o.customer_name}\n${o.phone}\n${o.address}, ${o.city}`);toast('Address copied')}catch(e){toast('Could not copy',true)}};
+  for(const b of $('odB').querySelectorAll('[data-s]'))b.onclick=async()=>{if(b.dataset.s===o.status)return;if(b.dataset.s==='cancelled'&&!confirm('Cancel this order? Its pieces go back into stock.'))return;
+    b.classList.add('load');try{await MC.setOrderStatus(o.id,b.dataset.s);await load(true);openOrder(orders.find(x=>x.id===o.id));toast('Marked '+SL[b.dataset.s]+(['confirmed','dispatched','delivered'].includes(b.dataset.s)?'. Send the customer a message below.':''))}catch(e){toast(errMsg(e),true)}finally{b.classList.remove('load')}};
+  for(const b of $('odB').querySelectorAll('[data-p]'))b.onclick=async()=>{b.classList.add('load');try{await MC.updateOrder(o.id,{payment_status:b.dataset.p});await load(true);openOrder(orders.find(x=>x.id===o.id));toast(b.dataset.p==='verified'?'Payment marked as received':'Payment marked as not received')}catch(e){toast(errMsg(e),true)}finally{b.classList.remove('load')}};
+  $('saveNote').onclick=async()=>{try{await MC.updateOrder(o.id,{admin_note:$('anote').value.trim()});o.admin_note=$('anote').value.trim();toast('Note saved')}catch(e){toast(errMsg(e),true)}};
+  if(ep&&o.proof_path){const u=await MC.proofUrl(o);const pb=$('pbox');if(pb)pb.innerHTML=u&&MC.safeImg(u)?`<a href="${esc(u)}" target="_blank" rel="noopener"><img class="proof" src="${esc(u)}" alt="Payment screenshot"></a>`:'<p class="muted">Could not load the screenshot.</p>'}
+}
+
+/* ---------- items ---------- */
+function renderItems(){
+  const cats=['All',...C.CATEGORIES];
+  const lowN=items.filter(lowOf).length;
+  $('ichips').innerHTML=cats.map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${!ilow&&c===icat}">${esc(c)}</button>`).join('')+`<button class="chip" data-low="1" aria-pressed="${ilow}">⚠ Low stock${lowN?' · '+lowN:''}</button>`;
+  for(const b of $('ichips').querySelectorAll('.chip'))b.onclick=()=>{if(b.dataset.low){ilow=!ilow}else{ilow=false;icat=b.dataset.c}renderItems()};
+  const q=$('iq').value.trim().toLowerCase();
+  const shown=items.filter(p=>(ilow?lowOf(p):(icat==='All'||p.category===icat))&&(!q||(p.name+' '+p.category+' '+(p.material||'')).toLowerCase().includes(q)));
+  $('ilist').innerHTML=shown.length?shown.map(p=>{const u=img(p.images[0]);const out=!p.in_stock||p.stock===0;const low=!out&&p.stock!=null&&p.stock<=2;
+    const pr=p.price==null?'On request':(p.sale_price!=null?money(p.sale_price)+' (sale)':money(p.price));
+    return `<button class="it" data-id="${esc(p.id)}">${u?`<img src="${esc(u)}" alt="" loading="lazy">`:'<div class="ph"></div>'}${out?'<span class="tag out">Sold out</span>':low?`<span class="tag low">${p.stock} left</span>`:''}${p.featured?'<span class="star">★ Showcase</span>':''}<div class="b"><b>${esc(p.name)}</b><span>${esc(pr)}</span>${p.stock!=null?`<span class="muted" style="font-weight:400"> · stock ${p.stock}</span>`:''}</div></button>`}).join('')
+    :`<div class="empty" style="grid-column:1/-1">${items.length?'No items here.':'No items yet. Tap ＋ to post your first piece.'}</div>`;
+  for(const b of $('ilist').querySelectorAll('.it'))b.onclick=()=>openEditor(items.find(p=>p.id===b.dataset.id));
+}
+$('iq').oninput=renderItems;
+
+/* ---------- add / edit item ---------- */
+const ed=$('ed');let cur=null,photos=[],ecat='';
+function openEditor(p){cur=p||null;
+  photos=p?p.images.map((u,i)=>({url:u,path:(p.image_paths||[])[i]||null})):[];
+  ecat=p?p.category:(icat!=='All'?icat:'');
+  $('edT').textContent=p?'Edit item':'New item';$('edSave').textContent=p?'Save changes':'Post item';$('edDel').hidden=!p;
+  $('nm').value=p?p.name:'';$('pr').value=p&&p.price!=null?p.price:'';$('sp').value=p&&p.sale_price!=null?p.sale_price:'';
+  $('st').value=p&&p.stock!=null?p.stock:'';$('ins').checked=p?!!p.in_stock:true;$('fe').checked=p?!!p.featured:false;
+  $('ds').value=p?p.description||'':'';$('mat').value=p?p.material||'':'';$('sz').value=p?p.size||'':'';$('inc').value=p?p.includes||'':'';
+  $('moreD').open=!!(p&&(p.description||p.material||p.size||p.includes));
+  $('eerr').textContent='';drawCats();drawShots();
+  if(!ed.open)ed.showModal();ed.querySelector('.sh-body').scrollTop=0;
+}
+function drawCats(){$('cats').innerHTML=C.CATEGORIES.map(c=>`<button type="button" class="chip" data-c="${esc(c)}" aria-pressed="${c===ecat}">${esc(c)}</button>`).join('');
+  for(const b of $('cats').querySelectorAll('.chip'))b.onclick=()=>{ecat=b.dataset.c;drawCats()}}
+function drawShots(){
+  $('shots').innerHTML=photos.map((ph,i)=>`<div class="shot mk" data-i="${i}"><img src="${esc(ph.file?ph.prev:img(ph.url))}" alt="">${i===0?'<span class="cov">Cover</span>':''}<button type="button" class="x" data-rm="${i}" aria-label="Remove photo">×</button></div>`).join('');
+  $('shots').hidden=!photos.length;$('pick').hidden=photos.length>=4;
+  for(const b of $('shots').querySelectorAll('[data-rm]'))b.onclick=e=>{e.stopPropagation();const ph=photos.splice(+b.dataset.rm,1)[0];if(ph&&ph.prev)URL.revokeObjectURL(ph.prev);drawShots()};
+  for(const s of $('shots').querySelectorAll('.shot'))s.onclick=()=>{const i=+s.dataset.i;if(i>0){photos.unshift(photos.splice(i,1)[0]);drawShots();toast('Cover photo changed')}};
+}
+function addFiles(list){let skipped=0;for(const f of list){if(!/^image\//.test(f.type)){skipped++;continue}if(photos.length>=4){skipped++;continue}photos.push({file:f,prev:URL.createObjectURL(f)})}
+  drawShots();if(skipped)toast('Only 4 photos per item',true)}
+$('pcam').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+$('pgal').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+$('stm').onclick=()=>{const v=parseInt($('st').value,10);$('st').value=isNaN(v)?0:Math.max(0,v-1)};
+$('stp').onclick=()=>{const v=parseInt($('st').value,10);$('st').value=isNaN(v)?1:v+1};
+$('edX').onclick=()=>ed.close();
+ed.addEventListener('close',()=>{for(const ph of photos)if(ph.prev)URL.revokeObjectURL(ph.prev)});
+const num=v=>v===''?null:Number(v);
+$('edSave').onclick=async()=>{
+  const err=m=>{$('eerr').textContent=m;$('eerr').scrollIntoView({block:'center',behavior:'smooth'})};
+  const name=$('nm').value.trim(),price=num($('pr').value),sale=num($('sp').value),stock=num($('st').value);
+  if(!photos.length)return err('Add at least one photo.');
+  if(!name)return err('Write the item name.');
+  if(!ecat)return err('Choose a category.');
+  if(price!=null&&(!Number.isFinite(price)||price<0))return err('Price must be 0 or more.');
+  if(sale!=null){if(!Number.isFinite(sale)||sale<0)return err('Sale price must be 0 or more.');if(price==null)return err('Add the normal price before a sale price.');if(sale>=price)return err('Sale price must be lower than the price.')}
+  if(stock!=null&&(!Number.isInteger(stock)||stock<0))return err('Stock must be a whole number, 0 or more.');
+  $('eerr').textContent='';const b=$('edSave');b.classList.add('load');const was=b.textContent;b.textContent=photos.some(p=>p.file)?'Uploading photos…':'Saving…';
+  try{
+    await MC.save({id:cur?cur.id:undefined,image_paths:cur?cur.image_paths:[],name,category:ecat,price:price==null?null:Math.round(price),sale_price:sale==null?null:Math.round(sale),stock,description:$('ds').value.trim(),in_stock:$('ins').checked,featured:$('fe').checked,material:$('mat').value,size:$('sz').value,includes:$('inc').value},photos);
+    const isNew=!cur;ed.close();await load(true);
+    if(isNew){toast('Posted ✓ It is live in your shop');if(view!=='items'){icat='All';ilow=false}}else toast('Saved ✓');
+    if(view==='items')renderItems();
+  }catch(e){err(errMsg(e))}finally{b.classList.remove('load');b.textContent=was}
+};
+$('edDel').onclick=async()=>{if(!cur||!confirm(`Delete “${cur.name}” from the shop? This cannot be undone.`))return;
+  try{await MC.remove(cur);ed.close();await load(true);toast('Item deleted')}catch(e){toast(errMsg(e),true)}};
+
+/* ---------- install ---------- */
+let deferred=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('instBtn').hidden=false});
+$('instBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('instBtn').hidden=true};
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+boot();
+</script>
+</body>
+</html>

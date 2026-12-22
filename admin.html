@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Dashboard · Mustafa Collection</title>
-<meta name="claude:search" content="Owner dashboard for the Mustafa Collection jewellery shop, black and gold. The owner signs in, manages orders through New, Confirmed, Dispatched and Delivered, verifies Easypaisa payment screenshots, messages customers on WhatsApp, and adds jewellery with up to four photos, a selling price and stock counts. Black and gold smoked-glass admin panel, like a simple Shopify admin.">
+<meta name="claude:search" content="Owner dashboard for the Mustafa Collection jewellery shop, black and gold. The owner signs in, manages orders through New, Confirmed, Dispatched and Delivered, verifies Easypaisa payment screenshots, messages customers on WhatsApp, and adds jewellery with up to four photos, sale prices and stock counts. Black and gold smoked-glass admin panel, like a simple Shopify admin.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Marcellus&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
@@ -179,7 +179,8 @@ form.ed h2{font-size:28px}
   <label class="f">Item name<input id="nm" maxlength="80" placeholder="e.g. Gold-plated Kundan necklace set" required></label>
   <label class="f">Category<select id="ct"></select></label>
   <div class="three">
-    <label class="f">Selling price (Rs) <span class="hint">empty = price on request</span><input id="prc" type="number" inputmode="numeric" min="0" step="1"></label>
+    <label class="f">Price (Rs) <span class="hint">empty = on request</span><input id="prc" type="number" inputmode="numeric" min="0" step="1"></label>
+    <label class="f">Sale price (Rs) <span class="hint">optional</span><input id="sale" type="number" inputmode="numeric" min="0" step="1"></label>
     <label class="f">Stock <span class="hint">empty = no limit</span><input id="stk" type="number" inputmode="numeric" min="0" step="1"></label>
   </div>
   <label class="f">Description<textarea id="ds" maxlength="600" placeholder="Colour, style, occasion…"></textarea></label>
@@ -195,15 +196,6 @@ form.ed h2{font-size:28px}
 
 <dialog id="cf"><div class="cdlg"><h2 style="font-size:24px" id="cfh">Delete this item?</h2><p id="cft" style="margin:0;color:var(--muted)"></p><div class="edfoot"><button class="btn" id="cno">Keep it</button><button class="btn danger" id="cyes">Delete</button></div></div></dialog>
 
-<script>
-/* early watchdog: if the dashboard never shows, say why on screen */
-window.__mcErr=[];addEventListener('error',function(e){var t=e.target;window.__mcErr.push(t&&t.src?('Could not load '+t.src.split('/').pop()):(e.message+(e.lineno?' (line '+e.lineno+')':'')))},true);
-addEventListener('unhandledrejection',function(e){window.__mcErr.push(String(e.reason&&(e.reason.message||e.reason)))});
-setTimeout(function(){var l=document.getElementById('login'),a=document.getElementById('app');if(!l||!a||!l.hidden||!a.hidden)return;
- var d=document.createElement('div');d.setAttribute('role','alert');d.style.cssText='margin:24px 16px;background:#3a1216;color:#ffd7dc;border:1px solid #ff8fa3;border-radius:12px;padding:14px 16px;font:15px/1.5 Arial,sans-serif';
- d.innerHTML='<b>The dashboard did not start.</b><br>'+(window.__mcErr.length?window.__mcErr.map(function(x){return String(x).replace(/[<>&]/g,'')}).join('<br>'):'No error was reported. The internet may be slow: wait a moment and reload.')+'<br><br>Send a screenshot of this box to fix it. <a href="#" style="color:#fff" onclick="localStorage.clear();sessionStorage.clear();location.reload();return false">Reset saved login and reload</a>';
- document.body.appendChild(d)},9000);
-</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
 <script src="data.js"></script>
@@ -222,18 +214,12 @@ $('ct').innerHTML=C.CATEGORIES.map(c=>`<option>${esc(c)}</option>`).join('');
 $('fc').innerHTML=['All',...C.CATEGORIES].map(c=>`<option value="${esc(c)}">${c==='All'?'All categories':esc(c)}</option>`).join('');
 
 /* ---------- login & tabs ---------- */
-function showLogin(msg){$('login').hidden=false;$('app').hidden=true;$('out').hidden=true;if(msg)$('lerr').textContent=msg}
 async function start(){
-  let s=null;
-  try{s=await Promise.race([MC.auth.session(),new Promise((_,rej)=>setTimeout(()=>rej(new Error('The sign-in check took too long. Check your internet and reload.')),12000))])}
-  catch(x){showLogin(errMsg(x));return}
-  if(!s){showLogin();return}
+  const s=await MC.auth.session();
+  if(!s){$('login').hidden=false;$('app').hidden=true;$('out').hidden=true;return}
   $('login').hidden=true;$('app').hidden=false;$('out').hidden=!MC.live;
-  try{await Promise.all([loadOrders(),loadItems(),loadSettings()])}catch(x){toast(errMsg(x),true)}
+  await Promise.all([loadOrders(),loadItems(),loadSettings()]);
 }
-/* if anything breaks, say so on screen instead of showing a blank page */
-(()=>{let shown=false;const show=m=>{if(shown)return;shown=true;const d=document.createElement('div');d.setAttribute('role','alert');d.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:99;background:#3a1216;color:#ffd7dc;border:1px solid #ff8fa3;border-radius:12px;padding:12px 14px;font:14px/1.45 Jost,Arial,sans-serif';d.textContent='Dashboard error: '+m+' (send a screenshot of this to fix it)';document.body.appendChild(d);if($('login').hidden&&$('app').hidden)showLogin()};
-  addEventListener('error',e=>show(e.message||'script failed to load'));addEventListener('unhandledrejection',e=>show((e.reason&&(e.reason.message||e.reason))+''))})();
 $('lf').addEventListener('submit',async e=>{e.preventDefault();$('lerr').textContent='';$('lbtn').disabled=true;
   try{await MC.auth.signIn($('em').value.trim(),$('pw').value);await start()}catch(x){$('lerr').textContent=errMsg(x)}finally{$('lbtn').disabled=false}});
 $('out').addEventListener('click',async e=>{e.preventDefault();await MC.auth.signOut();start()});
@@ -306,7 +292,7 @@ async function loadItems(quiet){
   try{items=await MC.list()}catch(x){$('list').innerHTML='<div class="empty glass"><h3>Could not load items</h3><p>'+esc(errMsg(x))+'</p></div>';return}
   draw();
 }
-function priceMeta(i){return `<span>${esc(MC.price(i.price))}</span>`}
+function priceMeta(i){if(i.sale_price!=null&&i.price!=null&&i.sale_price<i.price)return `<span>${esc(money(i.sale_price))} <s>${esc(money(i.price))}</s></span>`;return `<span>${esc(MC.price(MC.priceOf(i)))}</span>`}
 function draw(){
   const n=items.length,ins=items.filter(i=>i.in_stock).length,low=items.filter(i=>i.in_stock&&i.stock!=null&&i.stock<=3).length;
   $('stats').innerHTML=[[n,'Total items'],[ins,'In stock'],[n-ins,'Sold out'],[low,'Low stock (3 or less)']].map(([v,l])=>`<div class="stat glass"><b>${v}</b><span>${l}</span></div>`).join('');
@@ -336,19 +322,21 @@ function addFiles(list){for(const f of list){if(photos.length>=4){toast('Maximum
 $('file').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});
 function openEd(it){editing=it||null;$('eerr').textContent='';$('etitle').textContent=it?'Edit item':'Add new item';
   photos=it?it.images.map((u,i)=>({url:u,path:(it.image_paths||[])[i]||''})):[];drawPhotos();
-  $('nm').value=it?it.name:'';$('ct').value=it?it.category:C.CATEGORIES[0];$('prc').value=it&&it.price!=null?it.price:'';$('stk').value=it&&it.stock!=null?it.stock:'';
+  $('nm').value=it?it.name:'';$('ct').value=it?it.category:C.CATEGORIES[0];$('prc').value=it&&it.price!=null?it.price:'';$('sale').value=it&&it.sale_price!=null?it.sale_price:'';$('stk').value=it&&it.stock!=null?it.stock:'';
   $('ds').value=it?(it.description||''):'';$('mat').value=it?(it.material||''):'';$('sz').value=it?(it.size||''):'';$('inc').value=it?(it.includes||''):'';$('st').checked=it?!!it.in_stock:true;$('ft').checked=it?!!it.featured:false;$('ed').showModal();$('nm').focus()}
 $('add').addEventListener('click',()=>openEd(null));
 $('cancel').addEventListener('click',()=>$('ed').close());
 $('ed').addEventListener('close',()=>{for(const p of photos)if(p.preview)URL.revokeObjectURL(p.preview)});
 const num=v=>{v=String(v).trim();if(v==='')return null;const n=+v;return Number.isFinite(n)&&n>=0?Math.round(n):NaN};
 $('ef').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;
-  const name=$('nm').value.trim(),price=num($('prc').value),stock=num($('stk').value);
+  const name=$('nm').value.trim(),price=num($('prc').value),sale=num($('sale').value),stock=num($('stk').value);
   const bad=m=>{$('eerr').textContent=m};
   if(!name){bad('Please give the item a name.');$('nm').focus();return}
-  if(Number.isNaN(price)||Number.isNaN(stock)){bad('Selling price and stock must be whole numbers, or left empty.');return}
+  if(Number.isNaN(price)||Number.isNaN(sale)||Number.isNaN(stock)){bad('Price, sale price and stock must be whole numbers, or left empty.');return}
+  if(sale!=null&&price==null){bad('Add the normal price too, so the sale price can be shown against it.');return}
+  if(sale!=null&&sale>=price){bad('The sale price should be lower than the normal price.');return}
   busy=true;const sv=$('save');sv.disabled=true;sv.textContent=photos.some(p=>p.file)?'Uploading photos…':'Saving…';$('eerr').textContent='';
-  try{await MC.save({...(editing||{}),name,category:$('ct').value,price,sale_price:null,stock,description:$('ds').value.trim(),material:$('mat').value,size:$('sz').value,includes:$('inc').value,in_stock:stock===0?false:$('st').checked,featured:$('ft').checked},photos);
+  try{await MC.save({...(editing||{}),name,category:$('ct').value,price,sale_price:sale,stock,description:$('ds').value.trim(),material:$('mat').value,size:$('sz').value,includes:$('inc').value,in_stock:stock===0?false:$('st').checked,featured:$('ft').checked},photos);
     $('ed').close();toast(editing?'Item updated':'Item posted to your shop');await loadItems(true)}
   catch(x){bad(errMsg(x))}finally{busy=false;sv.disabled=false;sv.textContent='Save item'}});
 
